@@ -2,7 +2,7 @@
 
 DietCok, İstanbul Beykent Üniversitesi Yazılım Kalite Güvencesi ve Testi dersi kapsamında geliştirdiğimiz web tabanlı bir kalori ve besin takip uygulamasıdır.
 
-Projede sadece uygulamayı geliştirmeye değil, farklı test türlerini gerçek bir proje üzerinde uygulamaya da odaklandık. Bu nedenle test tarafı uygulamanın önemli bir bölümünü oluşturuyor.
+Projede yalnızca uygulamanın geliştirilmesine değil, farklı yazılım test türlerinin gerçek bir proje üzerinde uygulanmasına da odaklanılmıştır. Bu nedenle test ve kalite güvencesi süreçleri projenin önemli bir bölümünü oluşturmaktadır.
 
 ## Proje Hakkında
 
@@ -38,7 +38,7 @@ Uygulamada kahvaltı, öğle yemeği, akşam yemeği ve ara öğünler ayrı şe
 - Thymeleaf
 - MySQL
 
-### Test
+### Test ve Kalite Güvencesi
 
 - JUnit 5
 - Mockito
@@ -49,8 +49,9 @@ Uygulamada kahvaltı, öğle yemeği, akşam yemeği ve ara öğünler ayrı şe
 - HtmlUnit
 - Selenium WebDriver
 - JaCoCo
+- GitHub Actions
 
-### Proje Yapısı
+## Proje Yapısı
 
 Uygulama Controller, Service ve Repository katmanlarından oluşan bir yapı ile geliştirilmiştir.
 
@@ -58,7 +59,7 @@ Uygulama Controller, Service ve Repository katmanlarından oluşan bir yapı ile
 Controller -> Service -> Repository -> Database
 ```
 
-Ana kaynak kodları aşağıdaki klasör altında bulunur.
+Ana kaynak kodları aşağıdaki klasör altında bulunur:
 
 ```text
 src/main/java/com/calorie/tracker/
@@ -74,9 +75,9 @@ Testler ise `src/test/java/com/calorie/tracker/` altında test türlerine göre 
 
 ## Test Süreci
 
-Bu proje Yazılım Kalite Güvencesi ve Testi dersi için hazırlandığı için test süreci normal bir ders projesine göre daha ayrıntılı tutuldu.
+Bu proje Yazılım Kalite Güvencesi ve Testi dersi kapsamında geliştirildiği için test süreci uygulamanın temel parçalarından biri olarak ele alınmıştır.
 
-Projede aşağıdaki test türleri üzerinde çalışıldı.
+Projede aşağıdaki test seviyeleri ve yaklaşımları uygulanmıştır:
 
 - Unit Test
 - Service Test
@@ -84,13 +85,53 @@ Projede aşağıdaki test türleri üzerinde çalışıldı.
 - Controller Test
 - Integration Test
 - Security Test
-- UI Test
 - End-to-End Test
 - Regression Test
 
-Servis katmanındaki bağımlılıkları izole etmek için Mockito kullanıldı. Repository testleri ana MySQL veritabanından bağımsız çalışabilmesi için H2 veritabanı ile hazırlandı. Controller testlerinde MockMvc kullanıldı. Kullanıcı akışlarını tarayıcı üzerinden kontrol etmek için Selenium WebDriver ile E2E testleri eklendi.
+Servis katmanındaki bağımlılıkları izole etmek için **Mockito** kullanılmıştır.
 
-Test kapsamını incelemek için JaCoCo kullanıldı. Ders raporunda ayrıca pozitif ve negatif test senaryoları, sınır değer analizi, eşdeğerlik bölümleme, hata kayıtları ve regresyon testleri ele alındı.
+Repository testlerinin ana MySQL veritabanından bağımsız çalışabilmesi için **H2 In-Memory Database** kullanılmıştır.
+
+Controller katmanında HTTP istek ve yanıtlarını test etmek için **MockMvc**, kullanıcı arayüzü kontrollerinde **HtmlUnit**, gerçek tarayıcı üzerinden kullanıcı akışlarını doğrulamak için ise **Selenium WebDriver** kullanılmıştır.
+
+Test tasarımında ayrıca:
+
+- pozitif ve negatif test senaryoları,
+- Boundary Value Analysis,
+- Equivalence Partitioning,
+- hata kayıtları,
+- regresyon kontrolleri
+
+uygulanmıştır.
+
+## Test Sonuçları
+
+Projede toplam **40 otomatik test** oluşturulmuştur.
+
+JaCoCo ile gerçekleştirilen kod kapsamı ölçümlerinde aşağıdaki sonuçlar elde edilmiştir:
+
+| Kapsam Türü | Sonuç |
+| --- | ---: |
+| Class Coverage | **%93.75** |
+| Method Coverage | **%73.48** |
+| Line Coverage | **%70.72** |
+| Branch Coverage | **%16.54** |
+
+Test kapsamı ve sonuçları proje raporunda daha ayrıntılı olarak ele alınmıştır.
+
+## Continuous Integration
+
+Projede testlerin repository güncellemelerinde otomatik olarak çalıştırılması için **GitHub Actions** kullanılmıştır.
+
+CI süreci Java 17 ve Maven ortamında çalışacak şekilde yapılandırılmıştır. Push ve pull request işlemlerinde testler otomatik olarak çalıştırılır ve JaCoCo kapsam çıktıları oluşturulur.
+
+Workflow dosyaları:
+
+```text
+.github/workflows/
+```
+
+klasörü altında bulunmaktadır.
 
 ## Projeyi Çalıştırma
 
@@ -107,28 +148,28 @@ DB_USERNAME=root
 DB_PASSWORD=<MySQL şifreniz>
 ```
 
-Windows CMD için örnek kullanım:
+### Windows CMD
 
-```bat
+```bash
 set DB_PASSWORD=your_mysql_password
 mvnw.cmd spring-boot:run
 ```
 
-PowerShell:
+### PowerShell
 
 ```powershell
 $env:DB_PASSWORD="your_mysql_password"
 .\mvnw.cmd spring-boot:run
 ```
 
-macOS veya Linux:
+### macOS / Linux
 
 ```bash
 export DB_PASSWORD=your_mysql_password
 ./mvnw spring-boot:run
 ```
 
-Uygulama çalıştıktan sonra aşağıdaki adres üzerinden giriş ekranına ulaşılabilir.
+Uygulama çalıştıktan sonra giriş ekranına aşağıdaki adres üzerinden ulaşılabilir:
 
 ```text
 http://localhost:8080/login
@@ -136,7 +177,7 @@ http://localhost:8080/login
 
 ## Testleri Çalıştırma
 
-Standart testleri çalıştırmak için:
+Standart otomatik testleri çalıştırmak için:
 
 ```bash
 ./mvnw test
@@ -144,19 +185,21 @@ Standart testleri çalıştırmak için:
 
 Windows için:
 
-```bat
+```bash
 mvnw.cmd test
 ```
 
-JaCoCo raporu testlerden sonra aşağıdaki klasörde oluşturulur.
+JaCoCo raporu testlerden sonra aşağıdaki klasörde oluşturulur:
 
 ```text
 target/site/jacoco/index.html
 ```
 
-### Selenium E2E Testi
+## Selenium E2E Testi
 
-Selenium testi gerçek bir tarayıcı kullandığı için standart test çalıştırmasına dahil edilmedi. Bilgisayarda Chrome kuruluysa aşağıdaki komutla ayrıca çalıştırılabilir.
+Selenium testi gerçek bir tarayıcı kullandığı için standart test çalıştırmasına dahil edilmemiştir.
+
+Bilgisayarda Google Chrome kuruluysa test ayrıca aşağıdaki komutla çalıştırılabilir:
 
 ```bash
 ./mvnw -De2e=true -Dtest=SeleniumE2ETest test
@@ -164,9 +207,9 @@ Selenium testi gerçek bir tarayıcı kullandığı için standart test çalış
 
 ## Proje Raporu
 
-Projenin test süreci, kullanılan test yaklaşımları ve sonuçları detaylı olarak proje raporunda yer almaktadır.
+Projenin test süreci, kullanılan test yaklaşımları, test senaryoları, hata kayıtları, regresyon kontrolleri ve kapsam sonuçları detaylı olarak proje raporunda yer almaktadır.
 
-[DietCok Test Raporunu Görüntüle](./DietCok_Test_Raporu.pdf)
+📄 [DietCok Test Raporunu Görüntüle](./DietCok_Test_Raporu.pdf)
 
 ## Katkıda Bulunanlar
 
