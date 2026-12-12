@@ -1,65 +1,56 @@
 # DietCok
 
-DietCok, İstanbul Beykent Üniversitesi Yazılım Kalite Güvencesi ve Testi dersi kapsamında geliştirdiğimiz web tabanlı bir kalori ve besin takip uygulamasıdır.
+**DietCok** is a web-based calorie and nutrition tracking application developed as part of the **Software Quality Assurance and Testing** course at Istanbul Beykent University.
 
-Projede yalnızca uygulamanın geliştirilmesine değil, farklı yazılım test türlerinin gerçek bir proje üzerinde uygulanmasına da odaklanılmıştır. Bu nedenle test ve kalite güvencesi süreçleri projenin önemli bir bölümünü oluşturmaktadır.
+The project focuses not only on application development but also on applying multiple software testing techniques to a real-world web application. As a result, **software testing, quality assurance, security, and regression validation** are core parts of the project.
 
-## Proje Hakkında
+## About the Project
 
-Kullanıcılar sisteme kayıt olabilir, günlük kalori ve makro hedeflerini belirleyebilir, öğünlerine besin ekleyebilir ve geçmiş günlerdeki tüketimlerini görüntüleyebilir.
+DietCok allows users to register, define daily calorie and macronutrient targets, add foods to their meals, and review their nutritional intake for previous days.
 
-Uygulamada kahvaltı, öğle yemeği, akşam yemeği ve ara öğünler ayrı şekilde takip edilir. Günlük toplam kalori, protein, karbonhidrat ve yağ değerleri sistem tarafından hesaplanır.
+Breakfast, lunch, dinner, and snacks are tracked separately. The application automatically calculates daily totals for calories, protein, carbohydrates, and fat.
 
-## Temel Özellikler
+## Key Features
 
-- Kullanıcı kayıt ve giriş işlemleri
-- Spring Security ile kimlik doğrulama
-- BCrypt ile parola şifreleme
-- Günlük kalori ve makro hedefi belirleme
-- Öğün bazlı besin ekleme
-- Günlük kalori ve makro hesaplama
-- Besin arama ve seçim ekranı
-- Geçmiş günleri takvim üzerinden görüntüleme
-- Aylık kalori ve makro özeti
-- Profil ve hedef bilgilerini güncelleme
-- Eklenen besinleri silme
-- Kullanıcıya ait kayıtlar için erişim kontrolü
-- Form ve veri girişlerinde sunucu tarafı doğrulama
+- User registration and login
+- Authentication with Spring Security
+- Password hashing with BCrypt
+- Daily calorie and macronutrient targets
+- Meal-based food tracking
+- Automatic calorie and macronutrient calculations
+- Food search and selection
+- Historical tracking through a calendar interface
+- Monthly calorie and macronutrient summaries
+- Profile and target management
+- Food entry deletion
+- User-specific access control
+- Server-side form and input validation
 
-## Kullanılan Teknolojiler
+## Technology Stack
 
-### Uygulama
+| Area | Technologies |
+| --- | --- |
+| Backend | Java 17, Spring Boot 3.2, Spring MVC |
+| Data Access | Spring Data JPA |
+| Security | Spring Security, BCrypt |
+| Frontend | Thymeleaf |
+| Database | MySQL |
+| Unit & Integration Testing | JUnit 5, Mockito, Spring Boot Test |
+| Web & Security Testing | MockMvc, Spring Security Test |
+| Test Database | H2 In-Memory Database |
+| UI & E2E Testing | HtmlUnit, Selenium WebDriver |
+| Code Coverage | JaCoCo |
+| Continuous Integration | GitHub Actions |
 
-- Java 17
-- Spring Boot 3.2
-- Spring MVC
-- Spring Data JPA
-- Spring Security
-- Thymeleaf
-- MySQL
+## Architecture
 
-### Test ve Kalite Güvencesi
-
-- JUnit 5
-- Mockito
-- MockMvc
-- Spring Boot Test
-- Spring Security Test
-- H2 In-Memory Database
-- HtmlUnit
-- Selenium WebDriver
-- JaCoCo
-- GitHub Actions
-
-## Proje Yapısı
-
-Uygulama Controller, Service ve Repository katmanlarından oluşan bir yapı ile geliştirilmiştir.
+The application follows a layered architecture based on **Controller, Service, and Repository** components.
 
 ```text
 Controller -> Service -> Repository -> Database
 ```
 
-Ana kaynak kodları aşağıdaki klasör altında bulunur:
+The main source code is organized under:
 
 ```text
 src/main/java/com/calorie/tracker/
@@ -71,81 +62,80 @@ src/main/java/com/calorie/tracker/
 └── service
 ```
 
-Testler ise `src/test/java/com/calorie/tracker/` altında test türlerine göre ayrılmıştır.
+Tests are located under:
 
-## Test Süreci
+```text
+src/test/java/com/calorie/tracker/
+```
 
-Bu proje Yazılım Kalite Güvencesi ve Testi dersi kapsamında geliştirildiği için test süreci uygulamanın temel parçalarından biri olarak ele alınmıştır.
+and are organized according to their respective testing responsibilities.
 
-Projede aşağıdaki test seviyeleri ve yaklaşımları uygulanmıştır:
+## Software Testing and Quality Assurance
 
-- Unit Test
-- Service Test
-- Repository Test
-- Controller Test
-- Integration Test
-- Security Test
-- End-to-End Test
-- Regression Test
+Because DietCok was developed for a Software Quality Assurance and Testing course, testing was treated as a core part of the development process rather than as a separate final step.
 
-Servis katmanındaki bağımlılıkları izole etmek için **Mockito** kullanılmıştır.
+The project applies multiple testing levels and techniques to verify application behavior, data access, security, and user flows.
 
-Repository testlerinin ana MySQL veritabanından bağımsız çalışabilmesi için **H2 In-Memory Database** kullanılmıştır.
+| Testing Area | Purpose / Tools |
+| --- | --- |
+| Unit Testing | Tests individual components in isolation using JUnit 5 and Mockito |
+| Service Testing | Verifies business logic while isolating dependencies with Mockito |
+| Repository Testing | Validates persistence behavior using an H2 in-memory database |
+| Controller Testing | Tests HTTP requests, responses, validation, and controller behavior with MockMvc |
+| Integration Testing | Verifies interactions between multiple application layers |
+| Security Testing | Tests authentication, authorization, and protected application behavior |
+| UI Testing | Validates page-level behavior with HtmlUnit |
+| End-to-End Testing | Verifies complete user flows in a real browser using Selenium WebDriver |
+| Regression Testing | Re-runs existing test scenarios after application changes |
 
-Controller katmanında HTTP istek ve yanıtlarını test etmek için **MockMvc**, kullanıcı arayüzü kontrollerinde **HtmlUnit**, gerçek tarayıcı üzerinden kullanıcı akışlarını doğrulamak için ise **Selenium WebDriver** kullanılmıştır.
+The testing process also includes:
 
-Test tasarımında ayrıca:
+- Positive and negative test scenarios
+- Boundary Value Analysis
+- Equivalence Partitioning
+- Defect reporting
+- Regression controls
 
-- pozitif ve negatif test senaryoları,
-- Boundary Value Analysis,
-- Equivalence Partitioning,
-- hata kayıtları,
-- regresyon kontrolleri
+## Test Results
 
-uygulanmıştır.
+A total of **40 automated tests** were implemented for the project.
 
-## Test Sonuçları
+Code coverage was measured with **JaCoCo**.
 
-Projede toplam **40 otomatik test** oluşturulmuştur.
-
-JaCoCo ile gerçekleştirilen kod kapsamı ölçümlerinde aşağıdaki sonuçlar elde edilmiştir:
-
-| Kapsam Türü | Sonuç |
+| Coverage Metric | Result |
 | --- | ---: |
-| Class Coverage | **%93.75** |
-| Method Coverage | **%73.48** |
-| Line Coverage | **%70.72** |
-| Branch Coverage | **%16.54** |
+| Class Coverage | **93.75%** |
+| Method Coverage | **73.48%** |
+| Line Coverage | **70.72%** |
+| Branch Coverage | **16.54%** |
 
-Test kapsamı ve sonuçları proje raporunda daha ayrıntılı olarak ele alınmıştır.
+Detailed testing procedures, scenarios, defect records, regression checks, and coverage results are documented in the project report.
 
 ## Continuous Integration
 
-Projede testlerin repository güncellemelerinde otomatik olarak çalıştırılması için **GitHub Actions** kullanılmıştır.
+**GitHub Actions** is used to automatically execute tests when the repository is updated.
 
-CI süreci Java 17 ve Maven ortamında çalışacak şekilde yapılandırılmıştır. Push ve pull request işlemlerinde testler otomatik olarak çalıştırılır ve JaCoCo kapsam çıktıları oluşturulur.
+The CI workflow is configured to run in a **Java 17 and Maven** environment. Automated tests are triggered on push and pull request events, and JaCoCo coverage reports are generated as part of the process.
 
-Workflow dosyaları:
+Workflow files are located under:
 
 ```text
 .github/workflows/
 ```
 
-klasörü altında bulunmaktadır.
+## Running the Application
 
-## Projeyi Çalıştırma
+### Requirements
 
-### Gereksinimler
-
-- Java 17 veya üzeri
+- Java 17 or later
 - MySQL
 
-Veritabanı bağlantı bilgileri ortam değişkenleri üzerinden verilebilir.
+Database connection settings can be provided through environment variables:
 
 ```text
 DB_URL=jdbc:mysql://localhost:3306/calorietracker?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
 DB_USERNAME=root
-DB_PASSWORD=<MySQL şifreniz>
+DB_PASSWORD=<your_mysql_password>
 ```
 
 ### Windows CMD
@@ -169,49 +159,49 @@ export DB_PASSWORD=your_mysql_password
 ./mvnw spring-boot:run
 ```
 
-Uygulama çalıştıktan sonra giriş ekranına aşağıdaki adres üzerinden ulaşılabilir:
+After the application starts, the login page is available at:
 
 ```text
 http://localhost:8080/login
 ```
 
-## Testleri Çalıştırma
+## Running the Tests
 
-Standart otomatik testleri çalıştırmak için:
+To run the standard automated test suite:
 
 ```bash
 ./mvnw test
 ```
 
-Windows için:
+On Windows:
 
 ```bash
 mvnw.cmd test
 ```
 
-JaCoCo raporu testlerden sonra aşağıdaki klasörde oluşturulur:
+After the tests complete, the JaCoCo coverage report is generated at:
 
 ```text
 target/site/jacoco/index.html
 ```
 
-## Selenium E2E Testi
+## Selenium End-to-End Test
 
-Selenium testi gerçek bir tarayıcı kullandığı için standart test çalıştırmasına dahil edilmemiştir.
+The Selenium test uses a real browser and is therefore excluded from the standard automated test run.
 
-Bilgisayarda Google Chrome kuruluysa test ayrıca aşağıdaki komutla çalıştırılabilir:
+If Google Chrome is installed, the E2E test can be executed separately with:
 
 ```bash
 ./mvnw -De2e=true -Dtest=SeleniumE2ETest test
 ```
 
-## Proje Raporu
+## Project Report
 
-Projenin test süreci, kullanılan test yaklaşımları, test senaryoları, hata kayıtları, regresyon kontrolleri ve kapsam sonuçları detaylı olarak proje raporunda yer almaktadır.
+The project report provides detailed documentation of the testing process, test techniques, test scenarios, defect records, regression checks, and code coverage results.
 
-📄 [DietCok Test Raporunu Görüntüle](./DietCok_Test_Raporu.pdf)
+📄 [View the DietCok Test Report](./DietCok_Test_Raporu.pdf)
 
-## Katkıda Bulunanlar
+## Contributors
 
 - Mert Uğur
 - Tolga Uslu
