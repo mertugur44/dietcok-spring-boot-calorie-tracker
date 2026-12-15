@@ -1,27 +1,24 @@
-# DietCok
+# DietCok – Calorie and Nutrition Tracker
 
-**DietCok** is a web-based calorie and nutrition tracking application developed as part of the **Software Quality Assurance and Testing** course at Istanbul Beykent University.
+**DietCok** is a web-based calorie and nutrition tracking application that allows users to set daily nutritional targets, track their meals, and monitor calorie and macronutrient intake through daily and monthly views.
 
-The project focuses not only on application development but also on applying multiple software testing techniques to a real-world web application. As a result, **software testing, quality assurance, security, and regression validation** are core parts of the project.
+The application is built with **Java, Spring Boot, and MySQL**, with a focus on software testing, quality assurance, security, and regression validation.
 
-## About the Project
-
-DietCok allows users to register, define daily calorie and macronutrient targets, add foods to their meals, and review their nutritional intake for previous days.
-
-Breakfast, lunch, dinner, and snacks are tracked separately. The application automatically calculates daily totals for calories, protein, carbohydrates, and fat.
+Users can record their food consumption across breakfast, lunch, dinner, and snacks. The application automatically calculates daily nutritional totals and compares them with personal targets.
 
 ## Key Features
 
 - User registration and login
 - Authentication with Spring Security
-- Password hashing with BCrypt
-- Daily calorie and macronutrient targets
+- BCrypt password hashing
+- Personalized calorie and macronutrient targets
 - Meal-based food tracking
-- Automatic calorie and macronutrient calculations
 - Food search and selection
-- Historical tracking through a calendar interface
+- Automatic calorie, protein, carbohydrate, and fat calculations
+- Comparison of nutritional intake against personal targets
+- Historical nutrition records through a calendar interface
 - Monthly calorie and macronutrient summaries
-- Profile and target management
+- Profile and nutrition target management
 - Food entry deletion
 - User-specific access control
 - Server-side form and input validation
@@ -35,72 +32,61 @@ Breakfast, lunch, dinner, and snacks are tracked separately. The application aut
 | Security | Spring Security, BCrypt |
 | Frontend | Thymeleaf |
 | Database | MySQL |
-| Unit & Integration Testing | JUnit 5, Mockito, Spring Boot Test |
-| Web & Security Testing | MockMvc, Spring Security Test |
+| Unit and Integration Testing | JUnit 5, Mockito, Spring Boot Test |
+| Web and Security Testing | MockMvc, Spring Security Test |
 | Test Database | H2 In-Memory Database |
-| UI & E2E Testing | HtmlUnit, Selenium WebDriver |
+| UI and E2E Testing | HtmlUnit, Selenium WebDriver |
 | Code Coverage | JaCoCo |
+| Build Management | Maven |
 | Continuous Integration | GitHub Actions |
 
-## Architecture
+## System Architecture
 
 The application follows a layered architecture based on **Controller, Service, and Repository** components.
 
 ```text
-Controller -> Service -> Repository -> Database
+User Interface (Thymeleaf)
+             ↓
+        Controller
+             ↓
+          Service
+             ↓
+        Repository
+             ↓
+       MySQL Database
 ```
 
-The main source code is organized under:
-
-```text
-src/main/java/com/calorie/tracker/
-├── config
-├── controller
-├── entity
-├── repository
-├── security
-└── service
-```
-
-Tests are located under:
-
-```text
-src/test/java/com/calorie/tracker/
-```
-
-and are organized according to their respective testing responsibilities.
+Controllers handle incoming requests, services manage business logic, and repositories provide database access through Spring Data JPA.
 
 ## Software Testing and Quality Assurance
 
-Because DietCok was developed for a Software Quality Assurance and Testing course, testing was treated as a core part of the development process rather than as a separate final step.
-
-The project applies multiple testing levels and techniques to verify application behavior, data access, security, and user flows.
+The project applies multiple testing levels and techniques to validate business logic, data access, security, user interface behavior, and complete application workflows.
 
 | Testing Area | Purpose / Tools |
 | --- | --- |
-| Unit Testing | Tests individual components in isolation using JUnit 5 and Mockito |
-| Service Testing | Verifies business logic while isolating dependencies with Mockito |
-| Repository Testing | Validates persistence behavior using an H2 in-memory database |
-| Controller Testing | Tests HTTP requests, responses, validation, and controller behavior with MockMvc |
-| Integration Testing | Verifies interactions between multiple application layers |
+| Unit Testing | Tests individual components using JUnit 5 and Mockito |
+| Service Testing | Validates business logic while isolating dependencies with Mockito |
+| Repository Testing | Verifies persistence behavior using an H2 in-memory database |
+| Controller Testing | Validates HTTP requests, responses, and input handling with MockMvc |
+| Integration Testing | Verifies interactions between application layers |
 | Security Testing | Tests authentication, authorization, and protected application behavior |
 | UI Testing | Validates page-level behavior with HtmlUnit |
 | End-to-End Testing | Verifies complete user flows in a real browser using Selenium WebDriver |
-| Regression Testing | Re-runs existing test scenarios after application changes |
+| Regression Testing | Re-executes existing test scenarios after application changes |
 
-The testing process also includes:
+The testing process also incorporates:
 
 - Positive and negative test scenarios
-- Boundary Value Analysis
-- Equivalence Partitioning
+- Boundary Value Analysis (BVA)
+- Equivalence Partitioning (EP)
 - Defect reporting
-- Regression controls
+- Regression validation
 
 ## Test Results
 
-A total of **40 automated tests** were implemented for the project.
+A total of **40 automated tests** were implemented across different application components.
 
-Code coverage was measured with **JaCoCo**.
+Code coverage was measured using **JaCoCo**.
 
 | Coverage Metric | Result |
 | --- | ---: |
@@ -109,19 +95,20 @@ Code coverage was measured with **JaCoCo**.
 | Line Coverage | **70.72%** |
 | Branch Coverage | **16.54%** |
 
-Detailed testing procedures, scenarios, defect records, regression checks, and coverage results are documented in the project report.
+Detailed test scenarios, defect records, regression checks, and coverage results are available in the project report.
 
 ## Continuous Integration
 
-**GitHub Actions** is used to automatically execute tests when the repository is updated.
+**GitHub Actions** automatically validates application changes in a Java 17 and Maven environment.
 
-The CI workflow is configured to run in a **Java 17 and Maven** environment. Automated tests are triggered on push and pull request events, and JaCoCo coverage reports are generated as part of the process.
+The CI workflow includes:
 
-Workflow files are located under:
+- Maven build execution
+- Automated test execution
+- JaCoCo code coverage reporting
+- Validation on push and pull request events
 
-```text
-.github/workflows/
-```
+Workflow configurations are located under `.github/workflows/`.
 
 ## Running the Application
 
@@ -129,8 +116,16 @@ Workflow files are located under:
 
 - Java 17 or later
 - MySQL
+- Git
 
-Database connection settings can be provided through environment variables:
+Clone the repository:
+
+```bash
+git clone https://github.com/mertugur44/dietcok-spring-boot-calorie-tracker.git
+cd dietcok-spring-boot-calorie-tracker
+```
+
+Database connection settings can be configured through environment variables:
 
 ```text
 DB_URL=jdbc:mysql://localhost:3306/calorietracker?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
@@ -140,7 +135,7 @@ DB_PASSWORD=<your_mysql_password>
 
 ### Windows CMD
 
-```bash
+```cmd
 set DB_PASSWORD=your_mysql_password
 mvnw.cmd spring-boot:run
 ```
@@ -159,47 +154,72 @@ export DB_PASSWORD=your_mysql_password
 ./mvnw spring-boot:run
 ```
 
-After the application starts, the login page is available at:
+After startup, the application is available at:
 
 ```text
 http://localhost:8080/login
 ```
 
-## Running the Tests
+## Running Tests
 
-To run the standard automated test suite:
+Run the standard automated test suite on Windows:
+
+```powershell
+.\mvnw.cmd test
+```
+
+On macOS or Linux:
 
 ```bash
 ./mvnw test
 ```
 
-On Windows:
-
-```bash
-mvnw.cmd test
-```
-
-After the tests complete, the JaCoCo coverage report is generated at:
+The JaCoCo coverage report is generated at:
 
 ```text
 target/site/jacoco/index.html
 ```
 
-## Selenium End-to-End Test
+### Selenium End-to-End Testing
 
-The Selenium test uses a real browser and is therefore excluded from the standard automated test run.
-
-If Google Chrome is installed, the E2E test can be executed separately with:
+Browser-based end-to-end tests can be executed separately with Google Chrome installed.
 
 ```bash
 ./mvnw -De2e=true -Dtest=SeleniumE2ETest test
 ```
 
+## Repository Structure
+
+```text
+.
+├── src/
+│   ├── main/
+│   │   └── java/com/calorie/tracker/
+│   │       ├── config/
+│   │       ├── controller/
+│   │       ├── entity/
+│   │       ├── repository/
+│   │       ├── security/
+│   │       └── service/
+│   └── test/
+│       └── java/com/calorie/tracker/
+├── .github/workflows/
+├── pom.xml
+├── mvnw
+└── mvnw.cmd
+```
+
 ## Project Report
 
-The project report provides detailed documentation of the testing process, test techniques, test scenarios, defect records, regression checks, and code coverage results.
+The project report contains detailed documentation of the testing methodology, test scenarios, defect records, regression checks, and code coverage results.
 
-📄 [View the DietCok Test Report](./DietCok_Test_Raporu.pdf)
+[View the DietCok Test Report (PDF)](./DietCok_Test_Raporu.pdf)
+
+## Related Project
+
+DietCok also has a C# and ASP.NET Core implementation using Entity Framework Core, SQLite, and REST APIs.
+
+[DietCok – ASP.NET Core Calorie Tracker](https://github.com/mertugur44/dietcok-aspnet-core-calorie-tracker)
 
 ## Contributors
 
