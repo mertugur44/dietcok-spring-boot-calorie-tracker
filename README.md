@@ -1,4 +1,4 @@
-# DietCok – Calorie and Nutrition Tracker
+# DietCok – Calorie and Nutrition Tracker (Spring Boot)
 
 **DietCok** is a web-based calorie and nutrition tracking application that allows users to set daily nutritional targets, track their meals, and monitor calorie and macronutrient intake through daily and monthly views.
 
