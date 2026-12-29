@@ -6,6 +6,18 @@ The application is built with **Java, Spring Boot, and MySQL**, with a focus on 
 
 Users can record their food consumption across breakfast, lunch, dinner, and snacks. The application automatically calculates daily nutritional totals and compares them with personal targets.
 
+## Screenshots
+
+| Monthly overview | Daily view |
+| --- | --- |
+| ![Monthly calendar with daily calories and goal status](docs/screenshots/dashboard.png) | ![Meals, amounts and totals of one day](docs/screenshots/daily-view.png) |
+
+| Weekly report | On a phone |
+| --- | --- |
+| ![Weekly calorie and macronutrient charts with goal lines](docs/screenshots/weekly-report.png) | <img src="docs/screenshots/phone-weekly.png" alt="Weekly report on a phone screen" width="300"> |
+
+The screenshots show generated sample data.
+
 ## Key Features
 
 - User registration and login
@@ -23,6 +35,8 @@ Users can record their food consumption across breakfast, lunch, dinner, and sna
 - Custom foods visible only to the user who added them
 - Weekly report with calorie and macronutrient charts
 - User-specific access control
+- Limit on failed login attempts, shared by the login form and the API
+- Layout for desktop and phone screens
 - Server-side form and input validation
 - REST API for searching foods and managing consumptions
 
@@ -36,13 +50,15 @@ Users can record their food consumption across breakfast, lunch, dinner, and sna
 | Frontend | Thymeleaf |
 | Database | MySQL |
 | Schema Migrations | Flyway |
-| Unit and Integration Testing | JUnit 5, Mockito, Spring Boot Test |
+| Unit and Integration Testing | JUnit, Mockito, Spring Boot Test |
 | Web and Security Testing | MockMvc, Spring Security Test |
 | Test Database | MySQL 8.4 with Testcontainers |
 | REST API Testing | REST Assured |
 | UI and E2E Testing | HtmlUnit, Selenium WebDriver |
 | Code Coverage | JaCoCo |
+| Load Testing | Apache JMeter |
 | Build Management | Maven |
+| Containers | Docker, Docker Compose |
 | Continuous Integration | GitHub Actions |
 
 ## System Architecture
@@ -69,7 +85,7 @@ The project applies multiple testing levels and techniques to validate business 
 
 | Testing Area | Purpose / Tools |
 | --- | --- |
-| Unit Testing | Tests individual components using JUnit 5 and Mockito |
+| Unit Testing | Tests individual components using JUnit and Mockito |
 | Service Testing | Validates business logic while isolating dependencies with Mockito |
 | Repository Testing | Verifies persistence behavior against a real MySQL database started by Testcontainers |
 | Controller Testing | Validates HTTP requests, responses, and input handling with MockMvc |
@@ -90,18 +106,27 @@ The testing process also incorporates:
 
 ## Test Results
 
-A total of **40 automated tests** were implemented across different application components.
+**152 automated tests** pass locally against MySQL 8.4, including 35 REST API tests and nine Selenium user flows.
 
-Code coverage was measured using **JaCoCo**.
+Code coverage was measured with **JaCoCo**, with the Selenium tests included:
 
 | Coverage Metric | Result |
 | --- | ---: |
-| Class Coverage | **93.75%** |
-| Method Coverage | **73.48%** |
-| Line Coverage | **70.72%** |
-| Branch Coverage | **16.54%** |
+| Class Coverage | **97.73%** |
+| Method Coverage | **96.77%** |
+| Line Coverage | **86.40%** |
+| Branch Coverage | **88.98%** |
 
-Detailed test scenarios, defect records, regression checks, and coverage results are available in the project report.
+### Query Optimization
+
+The daily page used to load the same records several times and fetch every food separately (N+1). Both versions were measured with the same JMeter plan:
+
+| Daily page with 20 entries | Before | After |
+| --- | ---: | ---: |
+| `SELECT` statements per page | 141 | 4 |
+| Average response time | 126.8 ms | 13.5 ms |
+
+Measured on one development machine with MySQL 8.4 in Docker and 10 concurrent users, before the upgrade to Spring Boot 4.2. An integration test keeps the number of statements independent of the number of entries.
 
 ## Continuous Integration
 
@@ -123,7 +148,7 @@ Workflow configurations are located under `.github/workflows/`.
 
 - Java 17 or later
 - MySQL
-- Docker (only for running the tests)
+- Docker (for running the tests, or the application with Docker Compose)
 - Git
 
 Clone the repository:
@@ -133,6 +158,16 @@ git clone https://github.com/mertugur44/dietcok-spring-boot-calorie-tracker.git
 cd dietcok-spring-boot-calorie-tracker
 ```
 
+### Docker Compose
+
+Starts the application together with its own MySQL database, without installing Java or MySQL:
+
+```bash
+docker compose up --build
+```
+
+### Local MySQL
+
 Database connection settings can be configured through environment variables:
 
 ```text
@@ -141,21 +176,21 @@ DB_USERNAME=root
 DB_PASSWORD=<your_mysql_password>
 ```
 
-### Windows CMD
+#### Windows CMD
 
 ```cmd
 set DB_PASSWORD=your_mysql_password
 mvnw.cmd spring-boot:run
 ```
 
-### PowerShell
+#### PowerShell
 
 ```powershell
 $env:DB_PASSWORD="your_mysql_password"
 .\mvnw.cmd spring-boot:run
 ```
 
-### macOS / Linux
+#### macOS / Linux
 
 ```bash
 export DB_PASSWORD=your_mysql_password
@@ -171,6 +206,10 @@ http://localhost:8080/login
 ### Database Schema
 
 Flyway creates and updates the schema on startup from `src/main/resources/db/migration`. A database created by an earlier version of DietCok is treated as schema version 1, and only newer migrations are applied to it. Back up existing data before upgrading.
+
+### Deployment
+
+The `Dockerfile` builds an image that runs as a non-root user. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `SPRING_PROFILES_ACTIVE=prod`; the port can be changed with `PORT`. The `prod` profile expects an HTTPS reverse proxy: it marks the session cookie as secure and reads the client address from the proxy headers. Failed logins are counted in memory, so the limit applies to each running instance separately.
 
 ## REST API
 
@@ -189,7 +228,7 @@ curl -u username:password -H "Content-Type: application/json" \
   http://localhost:8080/api/consumptions
 ```
 
-`mealType` is `BREAKFAST`, `LUNCH`, `DINNER` or `SNACK`. Validation, permission and not-found errors are returned as `application/problem+json` (RFC 9457); missing or wrong credentials return `401`.
+`mealType` is `BREAKFAST`, `LUNCH`, `DINNER` or `SNACK`. Validation, permission and not-found errors are returned as `application/problem+json` (RFC 9457); missing or wrong credentials return `401`, and `429` after ten failed logins from the same address within 15 minutes.
 
 ## Running Tests
 
@@ -243,6 +282,10 @@ A screenshot of every failed flow is saved to `target/e2e-screenshots/`. In GitH
 │   └── test/
 │       └── java/com/calorie/tracker/
 ├── .github/workflows/
+├── docs/screenshots/
+├── performance/
+├── compose.yaml
+├── Dockerfile
 ├── pom.xml
 ├── mvnw
 └── mvnw.cmd
@@ -250,7 +293,7 @@ A screenshot of every failed flow is saved to `target/e2e-screenshots/`. In GitH
 
 ## Project Report
 
-The project report contains detailed documentation of the testing methodology, test scenarios, defect records, regression checks, and code coverage results.
+The project report describes the original version of the project, so its test counts and coverage differ from the results above. It contains detailed documentation of the testing methodology, test scenarios, defect records, regression checks, and code coverage results.
 
 [View the DietCok Test Report (PDF)](./DietCok_Test_Raporu.pdf)
 

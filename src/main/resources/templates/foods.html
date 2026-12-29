@@ -75,9 +75,9 @@
                     <tr th:each="food : ${foods}">
                         <td style="font-weight:500;" th:text="${food.name}"></td>
                         <td th:text="${food.calories} + ' kcal'"></td>
-                        <td th:text="${food.protein} + ' g'"></td>
-                        <td th:text="${food.carbs} + ' g'"></td>
-                        <td th:text="${food.fat} + ' g'"></td>
+                        <td th:text="${#numbers.formatDecimal(food.protein, 1, 1)} + ' g'"></td>
+                        <td th:text="${#numbers.formatDecimal(food.carbs, 1, 1)} + ' g'"></td>
+                        <td th:text="${#numbers.formatDecimal(food.fat, 1, 1)} + ' g'"></td>
                         <td style="text-align:right;">
                             <form th:action="@{/foods/{id}/delete(id=${food.id})}" method="post" class="delete-form">
                                 <button type="submit" class="delete-btn" aria-label="Besini sil">&times;</button>

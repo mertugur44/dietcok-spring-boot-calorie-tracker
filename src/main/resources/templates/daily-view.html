@@ -1,14 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Günlük Görünüm - DietCok</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-</head>
+<head th:replace="~{fragments/layout :: head('Günlük Görünüm')}"></head>
 
 <body>
 
@@ -71,7 +64,7 @@
             </form>
         </div>
 
-        <h3 style="color:#495057; margin-bottom:20px;">Bugünün Kayıtları</h3>
+        <h3 style="color:#495057; margin-bottom:20px;">Günün Kayıtları</h3>
 
         <div class="meal-grid">
             <div class="meal-card" th:each="meal : ${summary.meals}">
