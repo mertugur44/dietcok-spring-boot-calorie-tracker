@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hata - DietCok</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+        <div class="auth-header" th:switch="${status}">
+            <h1 th:text="${status}">500</h1>
+            <h2 th:case="400">Geçersiz istek</h2>
+            <h2 th:case="403">Bu işlem için yetkiniz yok</h2>
+            <h2 th:case="404">Sayfa bulunamadı</h2>
+            <h2 th:case="*">Beklenmeyen bir hata oluştu</h2>
+        </div>
+        <div class="auth-footer">
+            <a th:href="@{/dashboard}">Ana sayfaya dön</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

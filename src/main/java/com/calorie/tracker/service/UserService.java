@@ -3,6 +3,7 @@ package com.calorie.tracker.service;
 import com.calorie.tracker.entity.User;
 import com.calorie.tracker.repository.UserRepository;
 import com.calorie.tracker.service.dto.UserRegistrationDto;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +13,7 @@ public class UserService {
 
     private static final int MAX_DAILY_CALORIES = 10_000;
     private static final int MAX_DAILY_MACRO_GRAMS = 1_000;
+    private static final String USERNAME_TAKEN = "Bu kullanıcı adı zaten kullanılıyor.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -23,10 +25,10 @@ public class UserService {
 
     @Transactional
     public void registerUser(UserRegistrationDto registrationDto) {
-        String username = registrationDto.getUsername().trim();
+        String username = registrationDto.getUsername();
 
         if (userRepository.findByUsername(username).isPresent()) {
-            throw new IllegalArgumentException("Bu kullanıcı adı zaten kullanılıyor.");
+            throw new IllegalArgumentException(USERNAME_TAKEN);
         }
 
         User user = new User();
@@ -34,7 +36,12 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
         user.setDailyCalorieGoal(registrationDto.getDailyCalorieGoal());
 
-        userRepository.save(user);
+        try {
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException ex) {
+            // A concurrent registration can take the name after the check above.
+            throw new IllegalArgumentException(USERNAME_TAKEN, ex);
+        }
     }
 
     public User findByUsername(String username) {

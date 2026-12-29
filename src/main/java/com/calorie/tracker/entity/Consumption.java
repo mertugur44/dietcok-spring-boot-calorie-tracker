@@ -1,14 +1,16 @@
 package com.calorie.tracker.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import java.time.LocalDate;
 
 @Entity
 @Table(name = "consumptions")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Consumption {
@@ -17,11 +19,11 @@ public class Consumption {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "food_id", nullable = false)
     private Food food;
 
@@ -34,6 +36,26 @@ public class Consumption {
 
     @Column(nullable = false)
     private Double amount; // 1.0 represents 100 g because food values are stored per 100 g.
+
+    public int getCalories() {
+        return (int) Math.round(scaleByAmount(food.getCalories()));
+    }
+
+    public double getProtein() {
+        return scaleByAmount(food.getProtein());
+    }
+
+    public double getCarbs() {
+        return scaleByAmount(food.getCarbs());
+    }
+
+    public double getFat() {
+        return scaleByAmount(food.getFat());
+    }
+
+    private double scaleByAmount(Number valuePer100Grams) {
+        return valuePer100Grams == null ? 0.0 : valuePer100Grams.doubleValue() * amount;
+    }
 
     public enum MealType {
         BREAKFAST, LUNCH, DINNER, SNACK

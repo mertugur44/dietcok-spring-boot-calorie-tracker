@@ -5,6 +5,8 @@ import com.calorie.tracker.service.UserService;
 import com.calorie.tracker.service.dto.UserRegistrationDto;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -62,13 +64,20 @@ class AuthControllerTest {
                 .andExpect(redirectedUrl("/login?success"));
     }
 
-    @Test
-    void shouldRejectInvalidRegistrationInput() throws Exception {
+    @ParameterizedTest
+    @CsvSource({
+            "ab, password, 2000",
+            "'  a  ', password, 2000",
+            "newuser, 12345, 2000",
+            "newuser, password, 0",
+            "newuser, password, 10001"
+    })
+    void shouldRejectInvalidRegistrationInput(String username, String password, String calorieGoal) throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())
-                        .param("username", "ab")
-                        .param("password", "123")
-                        .param("dailyCalorieGoal", "0"))
+                        .param("username", username)
+                        .param("password", password)
+                        .param("dailyCalorieGoal", calorieGoal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("register"))
                 .andExpect(model().attributeExists("error"));

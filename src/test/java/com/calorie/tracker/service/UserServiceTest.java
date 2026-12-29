@@ -10,12 +10,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -43,7 +45,7 @@ class UserServiceTest {
         userService.registerUser(dto);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-        verify(userRepository).save(captor.capture());
+        verify(userRepository).saveAndFlush(captor.capture());
         assertEquals("testuser", captor.getValue().getUsername());
         assertEquals("encodedPassword", captor.getValue().getPassword());
         assertEquals(2000, captor.getValue().getDailyCalorieGoal());
@@ -55,7 +57,16 @@ class UserServiceTest {
         when(userRepository.findByUsername("existing")).thenReturn(Optional.of(new User()));
 
         assertThrows(IllegalArgumentException.class, () -> userService.registerUser(dto));
-        verify(userRepository, never()).save(org.mockito.ArgumentMatchers.any(User.class));
+        verify(userRepository, never()).saveAndFlush(any(User.class));
+    }
+
+    @Test
+    void shouldReportDuplicateWhenConcurrentRegistrationWins() {
+        UserRegistrationDto dto = registrationDto("existing", "password", 2000);
+        when(userRepository.findByUsername("existing")).thenReturn(Optional.empty());
+        when(userRepository.saveAndFlush(any(User.class))).thenThrow(new DataIntegrityViolationException("duplicate"));
+
+        assertThrows(IllegalArgumentException.class, () -> userService.registerUser(dto));
     }
 
     @Test
@@ -90,14 +101,14 @@ class UserServiceTest {
     void shouldRejectInvalidDailyCalorieGoal() {
         assertThrows(IllegalArgumentException.class,
                 () -> userService.updateDailyGoal("mert", 0, 150, 250, 70));
-        verify(userRepository, never()).save(org.mockito.ArgumentMatchers.any(User.class));
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
     void shouldRejectInvalidMacroGoal() {
         assertThrows(IllegalArgumentException.class,
                 () -> userService.updateDailyGoal("mert", 2000, -1, 250, 70));
-        verify(userRepository, never()).save(org.mockito.ArgumentMatchers.any(User.class));
+        verify(userRepository, never()).save(any(User.class));
     }
 
     private UserRegistrationDto registrationDto(String username, String password, int calories) {

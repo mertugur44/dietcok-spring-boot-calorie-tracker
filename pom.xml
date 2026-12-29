@@ -144,4 +144,45 @@
         </plugins>
     </build>
 
+    <profiles>
+        <!-- Load test against a running application: mvnw -Pperformance jmeter:configure@configuration jmeter:jmeter@configuration -->
+        <profile>
+            <id>performance</id>
+            <properties>
+                <perf.port>8080</perf.port>
+                <perf.threads>10</perf.threads>
+                <perf.loops>200</perf.loops>
+                <perf.username/>
+                <perf.password/>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.lazerycode.jmeter</groupId>
+                        <artifactId>jmeter-maven-plugin</artifactId>
+                        <version>3.8.0</version>
+                        <executions>
+                            <execution>
+                                <id>configuration</id>
+                                <goals>
+                                    <goal>configure</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <testFilesDirectory>${project.basedir}/performance</testFilesDirectory>
+                            <propertiesUser>
+                                <port>${perf.port}</port>
+                                <threads>${perf.threads}</threads>
+                                <loops>${perf.loops}</loops>
+                                <username>${perf.username}</username>
+                                <password>${perf.password}</password>
+                            </propertiesUser>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
 </project>

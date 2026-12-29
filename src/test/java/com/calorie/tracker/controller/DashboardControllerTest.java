@@ -2,11 +2,14 @@ package com.calorie.tracker.controller;
 
 import com.calorie.tracker.entity.Consumption;
 import com.calorie.tracker.security.SecurityConfig;
+import com.calorie.tracker.service.CalendarService;
 import com.calorie.tracker.service.ConsumptionService;
 import com.calorie.tracker.service.FoodService;
 import com.calorie.tracker.service.UserService;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -20,7 +23,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -38,10 +43,30 @@ class DashboardControllerTest {
     private ConsumptionService consumptionService;
 
     @MockBean
+    private CalendarService calendarService;
+
+    @MockBean
     private FoodService foodService;
 
     @MockBean
     private UserService userService;
+
+    @Test
+    @WithMockUser(username = "mert")
+    void shouldRedirectHomeToDashboard() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dashboard"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/day/abc", "/day/2026-02-30", "/dashboard?month=0", "/dashboard?month=13",
+            "/dashboard?month=abc", "/dashboard?year=1899", "/dashboard?year=2101"})
+    @WithMockUser(username = "mert")
+    void shouldAnswerInvalidDatesWithBadRequest(String url) throws Exception {
+        mockMvc.perform(get(url)).andExpect(status().isBadRequest());
+        verifyNoInteractions(consumptionService, calendarService);
+    }
 
     @Test
     @WithMockUser(username = "mert")
