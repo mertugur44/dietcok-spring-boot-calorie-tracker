@@ -2,9 +2,7 @@ package com.calorie.tracker.e2e;
 
 import com.calorie.tracker.entity.User;
 import com.calorie.tracker.repository.UserRepository;
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -42,11 +40,6 @@ class SeleniumE2ETest {
     private PasswordEncoder passwordEncoder;
 
     private WebDriver driver;
-
-    @BeforeAll
-    static void setUpDriver() {
-        WebDriverManager.chromedriver().setup();
-    }
 
     @BeforeEach
     void setUp() {

@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -33,7 +33,7 @@ class AuthControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private UserService userService;
 
     @Test
@@ -69,6 +69,7 @@ class AuthControllerTest {
             "ab, password, 2000",
             "'  a  ', password, 2000",
             "newuser, 12345, 2000",
+            "newuser, şşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşş, 2000", // 37 characters, 74 bytes
             "newuser, password, 0",
             "newuser, password, 10001"
     })

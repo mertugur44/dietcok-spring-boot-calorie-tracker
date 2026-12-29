@@ -27,14 +27,15 @@ Users can record their food consumption across breakfast, lunch, dinner, and sna
 
 | Area | Technologies |
 | --- | --- |
-| Backend | Java 17, Spring Boot 3.2, Spring MVC |
+| Backend | Java 17, Spring Boot 4.2, Spring MVC |
 | Data Access | Spring Data JPA |
 | Security | Spring Security, BCrypt |
 | Frontend | Thymeleaf |
 | Database | MySQL |
+| Schema Migrations | Flyway |
 | Unit and Integration Testing | JUnit 5, Mockito, Spring Boot Test |
 | Web and Security Testing | MockMvc, Spring Security Test |
-| Test Database | H2 In-Memory Database |
+| Test Database | MySQL 8.4 with Testcontainers |
 | UI and E2E Testing | HtmlUnit, Selenium WebDriver |
 | Code Coverage | JaCoCo |
 | Build Management | Maven |
@@ -66,7 +67,7 @@ The project applies multiple testing levels and techniques to validate business 
 | --- | --- |
 | Unit Testing | Tests individual components using JUnit 5 and Mockito |
 | Service Testing | Validates business logic while isolating dependencies with Mockito |
-| Repository Testing | Verifies persistence behavior using an H2 in-memory database |
+| Repository Testing | Verifies persistence behavior against a real MySQL database started by Testcontainers |
 | Controller Testing | Validates HTTP requests, responses, and input handling with MockMvc |
 | Integration Testing | Verifies interactions between application layers |
 | Security Testing | Tests authentication, authorization, and protected application behavior |
@@ -116,6 +117,7 @@ Workflow configurations are located under `.github/workflows/`.
 
 - Java 17 or later
 - MySQL
+- Docker (only for running the tests)
 - Git
 
 Clone the repository:
@@ -160,7 +162,13 @@ After startup, the application is available at:
 http://localhost:8080/login
 ```
 
+### Database Schema
+
+Flyway creates and updates the schema on startup from `src/main/resources/db/migration`. A database created by an earlier version of DietCok is treated as schema version 1, and only newer migrations are applied to it. Back up existing data before upgrading.
+
 ## Running Tests
+
+Docker must be running: the tests start a disposable MySQL container and do not use your own database.
 
 Run the standard automated test suite on Windows:
 
