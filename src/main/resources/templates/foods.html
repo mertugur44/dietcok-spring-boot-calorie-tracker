@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+
+<head th:replace="~{fragments/layout :: head('Besinlerim')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <div class="container">
+        <div class="daily-title-row">
+            <a th:href="@{/dashboard}" class="back-btn" title="Geri Dön">&larr;</a>
+            <h2 style="margin:0;">Besinlerim</h2>
+        </div>
+
+        <div th:if="${success}" class="success" th:text="${success}"></div>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+
+        <div class="add-food-card">
+            <h3 style="margin-top:0;">+ Besin Ekle</h3>
+            <p class="hint">Değerleri 100 gram için girin. Eklediğiniz besinleri yalnızca siz görürsünüz.</p>
+            <form th:action="@{/foods}" th:object="${foodForm}" method="post" class="modern-form">
+                <div th:if="${#fields.hasGlobalErrors()}" class="error form-error" th:errors="*{global}"></div>
+                <div th:if="${#fields.hasErrors('macroSumWithinLimit')}" class="error form-error"
+                    th:errors="*{macroSumWithinLimit}"></div>
+
+                <div class="form-group" style="flex-grow: 2;">
+                    <label for="name">Besin Adı</label>
+                    <input type="text" th:field="*{name}" class="form-control" minlength="2" maxlength="100" required />
+                    <small class="field-error" th:errors="*{name}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="calories">Kalori (kcal)</label>
+                    <input type="number" th:field="*{calories}" class="form-control" min="0" max="900" step="1" required />
+                    <small class="field-error" th:errors="*{calories}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="protein">Protein (g)</label>
+                    <input type="number" th:field="*{protein}" class="form-control" min="0" max="100" step="0.1" required />
+                    <small class="field-error" th:errors="*{protein}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="carbs">Karbonhidrat (g)</label>
+                    <input type="number" th:field="*{carbs}" class="form-control" min="0" max="100" step="0.1" required />
+                    <small class="field-error" th:errors="*{carbs}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="fat">Yağ (g)</label>
+                    <input type="number" th:field="*{fat}" class="form-control" min="0" max="100" step="0.1" required />
+                    <small class="field-error" th:errors="*{fat}"></small>
+                </div>
+
+                <button type="submit" class="btn-add">Ekle</button>
+            </form>
+        </div>
+
+        <div class="meal-card">
+            <p th:if="${#lists.isEmpty(foods)}" class="hint">Henüz kendi besininizi eklemediniz.</p>
+            <table class="compact-table" th:unless="${#lists.isEmpty(foods)}">
+                <thead>
+                    <tr>
+                        <th>Besin</th>
+                        <th>Kalori</th>
+                        <th>Protein</th>
+                        <th>Karbonhidrat</th>
+                        <th>Yağ</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="food : ${foods}">
+                        <td style="font-weight:500;" th:text="${food.name}"></td>
+                        <td th:text="${food.calories} + ' kcal'"></td>
+                        <td th:text="${food.protein} + ' g'"></td>
+                        <td th:text="${food.carbs} + ' g'"></td>
+                        <td th:text="${food.fat} + ' g'"></td>
+                        <td style="text-align:right;">
+                            <form th:action="@{/foods/{id}/delete(id=${food.id})}" method="post" class="delete-form">
+                                <button type="submit" class="delete-btn" aria-label="Besini sil">&times;</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+
+</html>

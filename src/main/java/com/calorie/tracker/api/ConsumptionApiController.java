@@ -47,7 +47,7 @@ public class ConsumptionApiController {
     public ConsumptionResponse addConsumption(@Valid @RequestBody CreateConsumptionRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
         return ConsumptionResponse.from(consumptionService.addConsumption(userDetails.getUsername(), request.foodId(),
-                request.date(), request.mealType(), request.amount()));
+                request.date(), request.mealType(), request.grams()));
     }
 
     @DeleteMapping("/consumptions/{id}")

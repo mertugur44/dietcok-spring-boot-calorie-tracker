@@ -4,7 +4,6 @@ import com.calorie.tracker.entity.Consumption;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
@@ -72,11 +71,11 @@ class ConsumptionApiTest extends ApiTestBase {
     }
 
     @ParameterizedTest
-    @CsvSource({"-1, Miktar 0'dan büyük olmalıdır.", "0, Miktar 0'dan büyük olmalıdır.", "5001, Miktar en fazla"})
-    void shouldRejectGramsOutsideAllowedRange(double grams, String message) {
+    @ValueSource(doubles = {-1, 0, 5000.1})
+    void shouldRejectGramsOutsideAllowedRange(double grams) {
         authenticated().body(request(egg.getId(), DATE, grams))
                 .when().post("/api/consumptions")
-                .then().statusCode(400).contentType(PROBLEM_JSON).body("detail", containsString(message));
+                .then().statusCode(400).contentType(PROBLEM_JSON).body("detail", equalTo("Miktar 0,1-5000 gram arasında olmalıdır."));
 
         assertThat(consumptionRepository.count()).isZero();
     }

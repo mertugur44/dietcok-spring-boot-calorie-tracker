@@ -1,25 +1,23 @@
 package com.calorie.tracker.controller;
 
-import com.calorie.tracker.entity.Consumption;
 import com.calorie.tracker.entity.User;
 import com.calorie.tracker.service.CalendarService;
 import com.calorie.tracker.service.ConsumptionService;
 import com.calorie.tracker.service.FoodService;
 import com.calorie.tracker.service.UserService;
+import com.calorie.tracker.service.WeeklyReportService;
+import com.calorie.tracker.service.dto.WeeklyReport;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -33,13 +31,15 @@ public class DashboardController {
 
     private final ConsumptionService consumptionService;
     private final CalendarService calendarService;
+    private final WeeklyReportService weeklyReportService;
     private final FoodService foodService;
     private final UserService userService;
 
     public DashboardController(ConsumptionService consumptionService, CalendarService calendarService,
-            FoodService foodService, UserService userService) {
+            WeeklyReportService weeklyReportService, FoodService foodService, UserService userService) {
         this.consumptionService = consumptionService;
         this.calendarService = calendarService;
+        this.weeklyReportService = weeklyReportService;
         this.foodService = foodService;
         this.userService = userService;
     }
@@ -79,38 +79,22 @@ public class DashboardController {
         User user = userService.findByUsername(userDetails.getUsername());
 
         model.addAttribute("summary", consumptionService.getDailySummary(user, date));
-        model.addAttribute("foods", foodService.getAllFoods());
+        model.addAttribute("foods", foodService.getVisibleFoods(user));
 
         return "daily-view";
     }
 
-    @PostMapping("/consumption/add")
-    public String addConsumption(@RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate date,
-            @RequestParam Long foodId,
-            @RequestParam Consumption.MealType mealType,
-            @RequestParam Double amount,
+    @GetMapping("/weekly")
+    public String weeklyReport(@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate date,
             @AuthenticationPrincipal UserDetails userDetails,
-            RedirectAttributes redirectAttributes) {
-        try {
-            consumptionService.addConsumption(userDetails.getUsername(), foodId, date, mealType, amount);
-            redirectAttributes.addFlashAttribute("success", "Besin kaydı eklendi.");
-        } catch (IllegalArgumentException ex) {
-            redirectAttributes.addFlashAttribute("error", ex.getMessage());
-        }
-        return "redirect:/day/" + date;
-    }
+            Model model) {
+        User user = userService.findByUsername(userDetails.getUsername());
+        LocalDate today = LocalDate.now();
+        WeeklyReport report = weeklyReportService.getWeek(user, date != null ? date : today);
 
-    @PostMapping("/consumption/{id}/delete")
-    public String deleteConsumption(@PathVariable Long id,
-            @RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate date,
-            @AuthenticationPrincipal UserDetails userDetails,
-            RedirectAttributes redirectAttributes) {
-        try {
-            consumptionService.deleteConsumption(userDetails.getUsername(), id);
-            redirectAttributes.addFlashAttribute("success", "Besin kaydı silindi.");
-        } catch (IllegalArgumentException | AccessDeniedException ex) {
-            redirectAttributes.addFlashAttribute("error", ex.getMessage());
-        }
-        return "redirect:/day/" + date;
+        model.addAttribute("report", report);
+        model.addAttribute("hasNextWeek", report.end().isBefore(today));
+
+        return "weekly";
     }
 }

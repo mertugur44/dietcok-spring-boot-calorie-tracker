@@ -15,6 +15,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class Consumption {
 
+    private static final double GRAMS_PER_AMOUNT = 100.0;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -36,6 +38,14 @@ public class Consumption {
 
     @Column(nullable = false)
     private Double amount; // 1.0 represents 100 g because food values are stored per 100 g.
+
+    public double getGrams() {
+        return Math.round(amount * GRAMS_PER_AMOUNT * 10) / 10.0;
+    }
+
+    public void setGrams(double grams) {
+        amount = grams / GRAMS_PER_AMOUNT;
+    }
 
     public int getCalories() {
         return (int) Math.round(scaleByAmount(food.getCalories()));

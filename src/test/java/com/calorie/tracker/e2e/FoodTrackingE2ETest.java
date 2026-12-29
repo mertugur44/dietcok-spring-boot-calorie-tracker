@@ -2,6 +2,8 @@ package com.calorie.tracker.e2e;
 
 import com.calorie.tracker.e2e.pages.DailyViewPage;
 import com.calorie.tracker.e2e.pages.DashboardPage;
+import com.calorie.tracker.e2e.pages.FoodsPage;
+import com.calorie.tracker.e2e.pages.WeeklyReportPage;
 import com.calorie.tracker.entity.Consumption;
 import com.calorie.tracker.entity.Food;
 import com.calorie.tracker.entity.User;
@@ -31,12 +33,46 @@ class FoodTrackingE2ETest extends E2ETestBase {
 
     @Test
     void shouldAddSearchedFoodToChosenMeal() {
-        DailyViewPage day = login().openDay(today).addFood(LUNCH, "Pilav", "2");
+        DailyViewPage day = login().openDay(today).addFood(LUNCH, "Pilav", "200");
 
         assertThat(day.successMessage()).isEqualTo("Besin kaydı eklendi.");
         assertThat(day.foodsInMeal(LUNCH)).containsExactly("Pilav");
         assertThat(day.foodsInMeal("Kahvaltı")).isEmpty();
         assertThat(day.totalCalories()).isEqualTo(1000);
+    }
+
+    @Test
+    void shouldRecordOwnFood() {
+        FoodsPage foods = login().goToFoods().addFood("Ev Böreği", "280", "8.5", "30", "14");
+        assertThat(foods.successMessage()).isEqualTo("Besin eklendi.");
+
+        DailyViewPage day = foods.goToDashboard().openDay(today).addFood(LUNCH, "Ev Böreği", "150");
+
+        assertThat(day.foodsInMeal(LUNCH)).containsExactly("Ev Böreği");
+        assertThat(day.totalCalories()).isEqualTo(420);
+    }
+
+    @Test
+    void shouldEditMealAndGrams() {
+        recordRiceForLunch();
+
+        DailyViewPage day = login().openDay(today).editFood("Pilav").save("Akşam Yemeği", "50");
+
+        assertThat(day.successMessage()).isEqualTo("Besin kaydı güncellendi.");
+        assertThat(day.foodsInMeal(LUNCH)).isEmpty();
+        assertThat(day.foodsInMeal("Akşam Yemeği")).containsExactly("Pilav");
+        assertThat(day.totalCalories()).isEqualTo(250);
+    }
+
+    @Test
+    void shouldOpenDayFromWeeklyChart() {
+        recordRiceForLunch();
+
+        WeeklyReportPage report = login().goToWeeklyReport();
+        assertThat(report.averageCalories()).isEqualTo("1000 kcal");
+        assertThat(report.calorieBarCount()).isEqualTo(1);
+
+        assertThat(report.openDay(today).totalCalories()).isEqualTo(1000);
     }
 
     @Test

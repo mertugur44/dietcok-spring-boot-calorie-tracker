@@ -25,7 +25,8 @@ public class CalendarService {
 
     /** Returns Monday-based weeks; cells outside the month are null. */
     public List<List<CalendarDay>> getMonthlyCalendar(User user, YearMonth month) {
-        Map<LocalDate, NutritionTotals> totalsByDate = consumptionService.getMonthlyTotals(user, month);
+        Map<LocalDate, NutritionTotals> totalsByDate = consumptionService.getTotalsByDate(user, month.atDay(1),
+                month.atEndOfMonth());
 
         int leadingBlanks = month.atDay(1).getDayOfWeek().getValue() - 1;
         List<CalendarDay> cells = new ArrayList<>(Collections.nCopies(leadingBlanks, null));

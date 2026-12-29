@@ -1,7 +1,6 @@
 package com.calorie.tracker.service;
 
 import com.calorie.tracker.entity.Consumption;
-import com.calorie.tracker.entity.Food;
 import com.calorie.tracker.entity.User;
 import com.calorie.tracker.exception.InvalidInputException;
 import com.calorie.tracker.exception.ResourceNotFoundException;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +24,8 @@ public class ConsumptionService {
     public static final int MIN_YEAR = 1900;
     public static final int MAX_YEAR = 2100;
 
-    private static final double MAX_AMOUNT = 50.0; // In units of 100 g.
+    private static final double MIN_GRAMS = 0.1;
+    private static final double MAX_GRAMS = 5000;
 
     private final ConsumptionRepository consumptionRepository;
     private final UserService userService;
@@ -41,32 +40,47 @@ public class ConsumptionService {
 
     @Transactional
     public Consumption addConsumption(String username, Long foodId, LocalDate date, Consumption.MealType mealType,
-            Double amount) {
-        validateConsumptionInput(date, mealType, amount);
+            Double grams) {
+        validateRecordDate(date);
+        validateMealAndGrams(mealType, grams);
 
         User user = userService.findByUsername(username);
-        Food food = foodService.getFoodById(foodId);
-
         Consumption consumption = new Consumption();
         consumption.setUser(user);
-        consumption.setFood(food);
         consumption.setDate(date);
+        consumption.setFood(foodService.getVisibleFood(user, foodId));
         consumption.setMealType(mealType);
-        consumption.setAmount(amount);
+        consumption.setGrams(grams);
+
+        return consumptionRepository.save(consumption);
+    }
+
+    @Transactional
+    public Consumption updateConsumption(String username, Long id, Long foodId, Consumption.MealType mealType,
+            Double grams) {
+        validateMealAndGrams(mealType, grams);
+
+        Consumption consumption = getOwnConsumption(username, id);
+        consumption.setFood(foodService.getVisibleFood(consumption.getUser(), foodId));
+        consumption.setMealType(mealType);
+        consumption.setGrams(grams);
 
         return consumptionRepository.save(consumption);
     }
 
     @Transactional
     public void deleteConsumption(String username, Long id) {
-        Consumption consumption = consumptionRepository.findById(id)
+        consumptionRepository.delete(getOwnConsumption(username, id));
+    }
+
+    public Consumption getOwnConsumption(String username, Long id) {
+        Consumption consumption = consumptionRepository.findWithFoodAndUserById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tüketim kaydı bulunamadı."));
 
         if (!consumption.getUser().getUsername().equals(username)) {
             throw new AccessDeniedException("Bu kayıt üzerinde işlem yapma yetkiniz yok.");
         }
-
-        consumptionRepository.delete(consumption);
+        return consumption;
     }
 
     public DailySummary getDailySummary(User user, LocalDate date) {
@@ -84,8 +98,9 @@ public class ConsumptionService {
         return new DailySummary(date, meals, totals, user.exceedsCalorieGoal(totals.calories()));
     }
 
-    public Map<LocalDate, NutritionTotals> getMonthlyTotals(User user, YearMonth month) {
-        return consumptionRepository.findByUserAndDateBetween(user, month.atDay(1), month.atEndOfMonth()).stream()
+    /** Days without any record are absent from the result. */
+    public Map<LocalDate, NutritionTotals> getTotalsByDate(User user, LocalDate from, LocalDate to) {
+        return consumptionRepository.findByUserAndDateBetween(user, from, to).stream()
                 .collect(Collectors.toMap(Consumption::getDate, NutritionTotals::of, NutritionTotals::plus));
     }
 
@@ -93,28 +108,27 @@ public class ConsumptionService {
         return new MealSummary(type, consumptions, NutritionTotals.of(consumptions).calories());
     }
 
-    private void validateYear(LocalDate date) {
+    public void validateYear(LocalDate date) {
         if (date.getYear() < MIN_YEAR || date.getYear() > MAX_YEAR) {
             throw new InvalidInputException("Tarih " + MIN_YEAR + "-" + MAX_YEAR + " yılları arasında olmalıdır.");
         }
     }
 
-    private void validateConsumptionInput(LocalDate date, Consumption.MealType mealType, Double amount) {
+    private void validateRecordDate(LocalDate date) {
         if (date == null || date.isAfter(LocalDate.now())) {
             throw new InvalidInputException("Gelecek tarih için tüketim kaydı eklenemez.");
         }
         validateYear(date);
+    }
 
+    private void validateMealAndGrams(Consumption.MealType mealType, Double grams) {
         if (mealType == null) {
             throw new InvalidInputException("Öğün tipi seçilmelidir.");
         }
 
-        if (amount == null || !Double.isFinite(amount) || amount <= 0) {
-            throw new InvalidInputException("Miktar 0'dan büyük olmalıdır.");
-        }
-
-        if (amount > MAX_AMOUNT) {
-            throw new InvalidInputException("Miktar en fazla 50 x 100g (5 kg) olabilir.");
+        // Written so that NaN is rejected too.
+        if (grams == null || !(grams >= MIN_GRAMS && grams <= MAX_GRAMS)) {
+            throw new InvalidInputException("Miktar 0,1-5000 gram arasında olmalıdır.");
         }
     }
 }

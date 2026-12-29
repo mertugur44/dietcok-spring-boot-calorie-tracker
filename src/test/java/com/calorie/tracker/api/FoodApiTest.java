@@ -1,6 +1,7 @@
 package com.calorie.tracker.api;
 
 import com.calorie.tracker.entity.Food;
+import com.calorie.tracker.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,6 +28,17 @@ class FoodApiTest extends ApiTestBase {
                 .body("[1].protein", equalTo(12.6f));
     }
 
+    @Test
+    void shouldHideCustomFoodsOfOtherUsers() {
+        saveCustomFood("Benim Böreğim", user);
+        saveCustomFood("Komşu Böreği", createUser("other-user"));
+
+        authenticated().queryParam("name", "böre").when().get("/api/foods")
+                .then().statusCode(200)
+                .body("name", contains("Benim Böreğim"))
+                .body("custom", contains(true));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"yumurta", "YUMURTA", " Haş "})
     void shouldFilterFoodsByName(String name) {
@@ -39,5 +51,11 @@ class FoodApiTest extends ApiTestBase {
     void shouldReturnEmptyListWhenNothingMatches(String name) {
         authenticated().queryParam("name", name).when().get("/api/foods")
                 .then().statusCode(200).body("", empty());
+    }
+
+    private void saveCustomFood(String name, User owner) {
+        Food food = new Food(null, name, 280, 8.0, 30.0, 14.0);
+        food.setOwner(owner);
+        foodRepository.save(food);
     }
 }

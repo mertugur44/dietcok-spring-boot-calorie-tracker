@@ -41,7 +41,7 @@ class CalendarServiceTest {
             "2028-02, 5, 1, 5"   // Leap year.
     })
     void shouldPadMonthToWholeWeeks(YearMonth month, int weekCount, int leadingBlanks, int trailingBlanks) {
-        when(consumptionService.getMonthlyTotals(user, month)).thenReturn(Map.of());
+        when(consumptionService.getTotalsByDate(user, month.atDay(1), month.atEndOfMonth())).thenReturn(Map.of());
 
         List<List<CalendarDay>> weeks = calendarService.getMonthlyCalendar(user, month);
 
@@ -58,7 +58,7 @@ class CalendarServiceTest {
     void shouldMarkDaysAgainstCalorieGoal() {
         YearMonth month = YearMonth.of(2027, 2);
         LocalDate first = month.atDay(1);
-        when(consumptionService.getMonthlyTotals(user, month)).thenReturn(Map.of(
+        when(consumptionService.getTotalsByDate(user, month.atDay(1), month.atEndOfMonth())).thenReturn(Map.of(
                 first, new NutritionTotals(2000, 0, 0, 0),
                 first.plusDays(1), new NutritionTotals(2001, 0, 0, 0)));
 

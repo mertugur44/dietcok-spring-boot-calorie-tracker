@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+
+<head th:replace="~{fragments/layout :: head('Haftalık Rapor')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Haftalık Rapor</h2>
+            <div class="month-nav">
+                <a th:href="@{/weekly(date=${report.start.minusDays(7)})}">&laquo; Önceki</a>
+                <span class="week-range"
+                    th:text="${#temporals.format(report.start, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(report.end, 'dd.MM.yyyy')}"></span>
+                <a th:if="${hasNextWeek}" th:href="@{/weekly(date=${report.start.plusDays(7)})}">Sonraki &raquo;</a>
+            </div>
+        </div>
+
+        <div class="stat-row">
+            <div class="chart-card stat">
+                <span class="stat-value" id="averageCalories" th:text="${report.averageCalories} + ' kcal'"></span>
+                <span class="hint">Kayıtlı günlerin ortalaması</span>
+            </div>
+            <div class="chart-card stat">
+                <span class="stat-value" th:text="${report.recordedDays()} + ' / 7'"></span>
+                <span class="hint">Kayıt girilen gün</span>
+            </div>
+            <div class="chart-card stat">
+                <span class="stat-value" id="daysOverLimit" th:text="${report.daysOverLimit()}"></span>
+                <span class="hint">Kalori hedefini aşan gün</span>
+            </div>
+        </div>
+
+        <figure th:replace="~{fragments/bar-chart :: chart(${report.calorieChart})}"></figure>
+
+        <div class="chart-grid">
+            <th:block th:each="macro : ${report.macroCharts}">
+                <figure th:replace="~{fragments/bar-chart :: chart(${macro})}"></figure>
+            </th:block>
+        </div>
+
+        <div class="chart-card">
+            <table class="compact-table">
+                <thead>
+                    <tr>
+                        <th>Gün</th>
+                        <th>Kalori</th>
+                        <th>Protein</th>
+                        <th>Karbonhidrat</th>
+                        <th>Yağ</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="day : ${report.days}">
+                        <td><a th:href="@{/day/{date}(date=${day.date})}" th:text="${#temporals.format(day.date, 'dd.MM.yyyy')}"></a></td>
+                        <th:block th:if="${day.totals != null}">
+                            <td th:text="${day.totals.calories} + ' kcal'"></td>
+                            <td th:text="${#numbers.formatDecimal(day.totals.protein, 1, 1)} + ' g'"></td>
+                            <td th:text="${#numbers.formatDecimal(day.totals.carbs, 1, 1)} + ' g'"></td>
+                            <td th:text="${#numbers.formatDecimal(day.totals.fat, 1, 1)} + ' g'"></td>
+                            <td th:text="${day.overLimit} ? '▲ Hedef aşıldı' : 'Hedefte'"></td>
+                        </th:block>
+                        <td th:if="${day.totals == null}" colspan="5" class="hint">Kayıt yok</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -21,7 +21,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -64,12 +63,12 @@ class ConsumptionServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(doubles = {0.1, 1.5, 50.0})
-    void shouldAddConsumption(double amount) {
+    @ValueSource(doubles = {0.1, 150, 5000})
+    void shouldAddConsumption(double grams) {
         when(userService.findByUsername("testuser")).thenReturn(user);
-        when(foodService.getFoodById(1L)).thenReturn(food);
+        when(foodService.getVisibleFood(user, 1L)).thenReturn(food);
 
-        consumptionService.addConsumption("testuser", 1L, today, Consumption.MealType.BREAKFAST, amount);
+        consumptionService.addConsumption("testuser", 1L, today, Consumption.MealType.BREAKFAST, grams);
 
         verify(consumptionRepository).save(any(Consumption.class));
     }
@@ -84,18 +83,45 @@ class ConsumptionServiceTest {
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(doubles = {-1.0, 0.0, 50.01, 1e300, Double.NaN, Double.POSITIVE_INFINITY})
-    void shouldRejectAmountOutsideAllowedRange(Double amount) {
+    @ValueSource(doubles = {-1.0, 0.0, 0.09, 5000.1, 1e300, Double.NaN, Double.POSITIVE_INFINITY})
+    void shouldRejectGramsOutsideAllowedRange(Double grams) {
         assertThrows(IllegalArgumentException.class,
                 () -> consumptionService.addConsumption("testuser", 1L, today,
-                        Consumption.MealType.BREAKFAST, amount));
+                        Consumption.MealType.BREAKFAST, grams));
         verifyNoInteractions(userService, foodService, consumptionRepository);
+    }
+
+    @Test
+    void shouldUpdateFoodMealAndGrams() {
+        Food rice = new Food(2L, "Pirinç", 130, 2.7, 28.0, 0.3);
+        Consumption consumption = consumption(10L, user, food, 1.0);
+        when(consumptionRepository.findWithFoodAndUserById(10L)).thenReturn(Optional.of(consumption));
+        when(foodService.getVisibleFood(user, 2L)).thenReturn(rice);
+
+        consumptionService.updateConsumption("testuser", 10L, 2L, Consumption.MealType.DINNER, 250.0);
+
+        assertEquals(rice, consumption.getFood());
+        assertEquals(Consumption.MealType.DINNER, consumption.getMealType());
+        assertEquals(250.0, consumption.getGrams());
+        assertEquals(325, consumption.getCalories());
+        assertEquals(today, consumption.getDate());
+        verify(consumptionRepository).save(consumption);
+    }
+
+    @Test
+    void shouldRejectUpdatingAnotherUsersConsumption() {
+        Consumption consumption = consumption(10L, new User("other", "encoded", 2000), food, 1.0);
+        when(consumptionRepository.findWithFoodAndUserById(10L)).thenReturn(Optional.of(consumption));
+
+        assertThrows(AccessDeniedException.class, () -> consumptionService.updateConsumption("testuser", 10L, 1L,
+                Consumption.MealType.DINNER, 250.0));
+        verify(consumptionRepository, never()).save(any(Consumption.class));
     }
 
     @Test
     void shouldDeleteOwnConsumption() {
         Consumption consumption = consumption(10L, user, food, 1.0);
-        when(consumptionRepository.findById(10L)).thenReturn(Optional.of(consumption));
+        when(consumptionRepository.findWithFoodAndUserById(10L)).thenReturn(Optional.of(consumption));
 
         consumptionService.deleteConsumption("testuser", 10L);
 
@@ -106,7 +132,7 @@ class ConsumptionServiceTest {
     void shouldRejectDeletingAnotherUsersConsumption() {
         User otherUser = new User("other", "encoded", 2000);
         Consumption consumption = consumption(10L, otherUser, food, 1.0);
-        when(consumptionRepository.findById(10L)).thenReturn(Optional.of(consumption));
+        when(consumptionRepository.findWithFoodAndUserById(10L)).thenReturn(Optional.of(consumption));
 
         assertThrows(AccessDeniedException.class,
                 () -> consumptionService.deleteConsumption("testuser", 10L));
@@ -154,18 +180,17 @@ class ConsumptionServiceTest {
     }
 
     @Test
-    void shouldSumMonthlyTotalsPerDay() {
-        YearMonth month = YearMonth.from(today);
-        when(consumptionRepository.findByUserAndDateBetween(user, month.atDay(1), month.atEndOfMonth()))
+    void shouldSumTotalsPerDay() {
+        when(consumptionRepository.findByUserAndDateBetween(user, today.minusDays(6), today))
                 .thenReturn(List.of(consumption(1L, user, food, 2.0), consumption(2L, user, food, 1.0)));
 
-        Map<LocalDate, NutritionTotals> totals = consumptionService.getMonthlyTotals(user, month);
+        Map<LocalDate, NutritionTotals> totals = consumptionService.getTotalsByDate(user, today.minusDays(6), today);
 
         assertEquals(465, totals.get(today).calories());
         assertEquals(37.8, totals.get(today).protein(), 0.001);
     }
 
-    private Consumption consumption(Long id, User owner, Food consumedFood, double amount) {
-        return new Consumption(id, owner, consumedFood, today, Consumption.MealType.BREAKFAST, amount);
+    private Consumption consumption(Long id, User owner, Food consumedFood, double grams) {
+        return new Consumption(id, owner, consumedFood, today, Consumption.MealType.BREAKFAST, grams);
     }
 }

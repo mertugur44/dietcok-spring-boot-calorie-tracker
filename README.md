@@ -19,7 +19,9 @@ Users can record their food consumption across breakfast, lunch, dinner, and sna
 - Historical nutrition records through a calendar interface
 - Monthly calorie and macronutrient summaries
 - Profile and nutrition target management
-- Food entry deletion
+- Food entry editing and deletion, with amounts in grams
+- Custom foods visible only to the user who added them
+- Weekly report with calorie and macronutrient charts
 - User-specific access control
 - Server-side form and input validation
 - REST API for searching foods and managing consumptions
@@ -176,7 +178,7 @@ The API uses the same accounts as the web application, with HTTP Basic authentic
 
 | Method | Path | Description | Success |
 | --- | --- | --- | --- |
-| `GET` | `/api/foods?name=çorba` | Lists foods, optionally filtered by name; values are per 100 g | `200` |
+| `GET` | `/api/foods?name=çorba` | Lists foods, including your own, optionally filtered by name; values are per 100 g | `200` |
 | `GET` | `/api/days/{yyyy-MM-dd}` | Daily totals, goal status and entries per meal | `200` |
 | `POST` | `/api/consumptions` | Adds a food entry | `201` |
 | `DELETE` | `/api/consumptions/{id}` | Deletes one of your own entries | `204` |
@@ -213,7 +215,7 @@ target/site/jacoco/index.html
 
 ### Selenium End-to-End Testing
 
-The end-to-end tests use the **Page Object Model** and drive headless Chrome through six user flows: registration and login, rejected login, logout, adding a food, deleting a food, and changing the calorie goal.
+The end-to-end tests use the **Page Object Model** and drive headless Chrome through nine user flows: registration and login, rejected login, logout, adding, editing and deleting a food entry, recording a custom food, opening a day from the weekly chart, and changing the calorie goal.
 
 They need Google Chrome, Docker, and internet access, and are skipped unless enabled:
 

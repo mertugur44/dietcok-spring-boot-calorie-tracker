@@ -20,6 +20,16 @@ abstract class AuthenticatedPage extends BasePage {
         return new ProfilePage(driver);
     }
 
+    public FoodsPage goToFoods() {
+        clickAndLeavePage(By.linkText("Besinlerim"));
+        return new FoodsPage(driver);
+    }
+
+    public WeeklyReportPage goToWeeklyReport() {
+        clickAndLeavePage(By.linkText("Haftalık"));
+        return new WeeklyReportPage(driver);
+    }
+
     public LoginPage logout() {
         clickAndLeavePage(By.className("btn-logout"));
         return new LoginPage(driver);

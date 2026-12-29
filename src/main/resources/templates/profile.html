@@ -12,18 +12,7 @@
 
 <body>
 
-    <header>
-        <div class="container">
-            <h1><span style="color: #28a745;">Diet</span><span style="color: #dc3545;">Cok</span> <span
-                    style="color: #28a745; font-size: 0.8em;">▼</span><span
-                    style="color: #dc3545; font-size: 0.8em;">▲</span></h1>
-            <nav>
-                <a th:href="@{/dashboard}">Ana Sayfa</a>
-                <a th:href="@{/profile}">Profil</a>
-                <form th:action="@{/logout}" method="post" class="logout-form"><button type="submit" class="btn-logout">Çıkış Yap</button></form>
-            </nav>
-        </div>
-    </header>
+    <header th:replace="~{fragments/layout :: header}"></header>
 
     <div class="container">
         <div style="margin-bottom: 20px;">
