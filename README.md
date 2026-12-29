@@ -106,6 +106,7 @@ The CI workflow includes:
 
 - Maven build execution
 - Automated test execution
+- Selenium end-to-end tests in headless Chrome
 - JaCoCo code coverage reporting
 - Validation on push and pull request events
 
@@ -190,11 +191,15 @@ target/site/jacoco/index.html
 
 ### Selenium End-to-End Testing
 
-Browser-based end-to-end tests can be executed separately with Google Chrome installed.
+The end-to-end tests use the **Page Object Model** and drive headless Chrome through six user flows: registration and login, rejected login, logout, adding a food, deleting a food, and changing the calorie goal.
+
+They need Google Chrome, Docker, and internet access, and are skipped unless enabled:
 
 ```bash
-./mvnw -De2e=true -Dtest=SeleniumE2ETest test
+./mvnw test -De2e=true "-Dtest=*E2ETest"
 ```
+
+A screenshot of every failed flow is saved to `target/e2e-screenshots/`. In GitHub Actions these tests run in a separate `e2e` job.
 
 ## Repository Structure
 
