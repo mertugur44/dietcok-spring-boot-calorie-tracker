@@ -80,6 +80,12 @@ class DailyViewIntegrationTest {
     }
 
     @Test
+    void shouldAnswerDateOutsideSupportedRangeWithBadRequest() throws Exception {
+        mockMvc.perform(get("/day/{date}", "+999999999-01-01").with(user("dailyViewUser")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void shouldNotIssueQueriesPerEntry() throws Exception {
         assertThat(countStatements("/day/" + DATE)).as("user, consumptions with foods, food list").isEqualTo(3);
         assertThat(countStatements("/dashboard?year=2026&month=1")).as("user, consumptions with foods").isEqualTo(2);

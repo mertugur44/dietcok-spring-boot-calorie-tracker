@@ -23,6 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -72,9 +73,6 @@ class DashboardControllerTest {
     @WithMockUser(username = "mert")
     void shouldAddConsumption() throws Exception {
         LocalDate date = LocalDate.now();
-        doNothing().when(consumptionService).addConsumption(
-                "mert", 1L, date, Consumption.MealType.BREAKFAST, 1.0);
-
         mockMvc.perform(post("/consumption/add")
                         .with(csrf())
                         .param("date", date.toString())
@@ -84,6 +82,8 @@ class DashboardControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/day/" + date))
                 .andExpect(flash().attribute("success", "Besin kaydı eklendi."));
+
+        verify(consumptionService).addConsumption("mert", 1L, date, Consumption.MealType.BREAKFAST, 1.0);
     }
 
     @Test

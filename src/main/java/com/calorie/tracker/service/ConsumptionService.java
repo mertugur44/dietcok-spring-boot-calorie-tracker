@@ -3,6 +3,8 @@ package com.calorie.tracker.service;
 import com.calorie.tracker.entity.Consumption;
 import com.calorie.tracker.entity.Food;
 import com.calorie.tracker.entity.User;
+import com.calorie.tracker.exception.InvalidInputException;
+import com.calorie.tracker.exception.ResourceNotFoundException;
 import com.calorie.tracker.repository.ConsumptionRepository;
 import com.calorie.tracker.service.dto.DailySummary;
 import com.calorie.tracker.service.dto.MealSummary;
@@ -21,6 +23,9 @@ import java.util.stream.Collectors;
 @Service
 public class ConsumptionService {
 
+    public static final int MIN_YEAR = 1900;
+    public static final int MAX_YEAR = 2100;
+
     private static final double MAX_AMOUNT = 50.0; // In units of 100 g.
 
     private final ConsumptionRepository consumptionRepository;
@@ -35,7 +40,7 @@ public class ConsumptionService {
     }
 
     @Transactional
-    public void addConsumption(String username, Long foodId, LocalDate date, Consumption.MealType mealType,
+    public Consumption addConsumption(String username, Long foodId, LocalDate date, Consumption.MealType mealType,
             Double amount) {
         validateConsumptionInput(date, mealType, amount);
 
@@ -49,13 +54,13 @@ public class ConsumptionService {
         consumption.setMealType(mealType);
         consumption.setAmount(amount);
 
-        consumptionRepository.save(consumption);
+        return consumptionRepository.save(consumption);
     }
 
     @Transactional
     public void deleteConsumption(String username, Long id) {
         Consumption consumption = consumptionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Tüketim kaydı bulunamadı."));
+                .orElseThrow(() -> new ResourceNotFoundException("Tüketim kaydı bulunamadı."));
 
         if (!consumption.getUser().getUsername().equals(username)) {
             throw new AccessDeniedException("Bu kayıt üzerinde işlem yapma yetkiniz yok.");
@@ -65,6 +70,8 @@ public class ConsumptionService {
     }
 
     public DailySummary getDailySummary(User user, LocalDate date) {
+        validateYear(date);
+
         List<Consumption> consumptions = consumptionRepository.findByUserAndDate(user, date);
         Map<Consumption.MealType, List<Consumption>> byMeal = consumptions.stream()
                 .collect(Collectors.groupingBy(Consumption::getMealType));
@@ -86,21 +93,28 @@ public class ConsumptionService {
         return new MealSummary(type, consumptions, NutritionTotals.of(consumptions).calories());
     }
 
+    private void validateYear(LocalDate date) {
+        if (date.getYear() < MIN_YEAR || date.getYear() > MAX_YEAR) {
+            throw new InvalidInputException("Tarih " + MIN_YEAR + "-" + MAX_YEAR + " yılları arasında olmalıdır.");
+        }
+    }
+
     private void validateConsumptionInput(LocalDate date, Consumption.MealType mealType, Double amount) {
         if (date == null || date.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("Gelecek tarih için tüketim kaydı eklenemez.");
+            throw new InvalidInputException("Gelecek tarih için tüketim kaydı eklenemez.");
         }
+        validateYear(date);
 
         if (mealType == null) {
-            throw new IllegalArgumentException("Öğün tipi seçilmelidir.");
+            throw new InvalidInputException("Öğün tipi seçilmelidir.");
         }
 
         if (amount == null || !Double.isFinite(amount) || amount <= 0) {
-            throw new IllegalArgumentException("Miktar 0'dan büyük olmalıdır.");
+            throw new InvalidInputException("Miktar 0'dan büyük olmalıdır.");
         }
 
         if (amount > MAX_AMOUNT) {
-            throw new IllegalArgumentException("Miktar en fazla 50 x 100g (5 kg) olabilir.");
+            throw new InvalidInputException("Miktar en fazla 50 x 100g (5 kg) olabilir.");
         }
     }
 }

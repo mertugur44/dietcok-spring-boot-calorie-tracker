@@ -1,6 +1,7 @@
 package com.calorie.tracker.service;
 
 import com.calorie.tracker.entity.Food;
+import com.calorie.tracker.exception.ResourceNotFoundException;
 import com.calorie.tracker.repository.FoodRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,8 +20,12 @@ public class FoodService {
         return foodRepository.findAll();
     }
 
+    public List<Food> searchFoods(String name) {
+        return foodRepository.findByNameContainingIgnoreCaseOrderByName(name.trim());
+    }
+
     public Food getFoodById(Long id) {
         return foodRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Besin bulunamadı."));
+                .orElseThrow(() -> new ResourceNotFoundException("Besin bulunamadı."));
     }
 }

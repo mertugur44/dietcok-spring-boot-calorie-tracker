@@ -51,7 +51,7 @@ public class DashboardController {
 
     @GetMapping("/dashboard")
     public String dashboard(@AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam(required = false) @Min(1900) @Max(2100) Integer year,
+            @RequestParam(required = false) @Min(ConsumptionService.MIN_YEAR) @Max(ConsumptionService.MAX_YEAR) Integer year,
             @RequestParam(required = false) @Min(1) @Max(12) Integer month,
             Model model) {
         User user = userService.findByUsername(userDetails.getUsername());

@@ -22,6 +22,7 @@ Users can record their food consumption across breakfast, lunch, dinner, and sna
 - Food entry deletion
 - User-specific access control
 - Server-side form and input validation
+- REST API for searching foods and managing consumptions
 
 ## Technology Stack
 
@@ -36,6 +37,7 @@ Users can record their food consumption across breakfast, lunch, dinner, and sna
 | Unit and Integration Testing | JUnit 5, Mockito, Spring Boot Test |
 | Web and Security Testing | MockMvc, Spring Security Test |
 | Test Database | MySQL 8.4 with Testcontainers |
+| REST API Testing | REST Assured |
 | UI and E2E Testing | HtmlUnit, Selenium WebDriver |
 | Code Coverage | JaCoCo |
 | Build Management | Maven |
@@ -71,6 +73,7 @@ The project applies multiple testing levels and techniques to validate business 
 | Controller Testing | Validates HTTP requests, responses, and input handling with MockMvc |
 | Integration Testing | Verifies interactions between application layers |
 | Security Testing | Tests authentication, authorization, and protected application behavior |
+| API Testing | Verifies the REST API over HTTP, including security and error responses, with REST Assured |
 | UI Testing | Validates page-level behavior with HtmlUnit |
 | End-to-End Testing | Verifies complete user flows in a real browser using Selenium WebDriver |
 | Regression Testing | Re-executes existing test scenarios after application changes |
@@ -167,6 +170,25 @@ http://localhost:8080/login
 
 Flyway creates and updates the schema on startup from `src/main/resources/db/migration`. A database created by an earlier version of DietCok is treated as schema version 1, and only newer migrations are applied to it. Back up existing data before upgrading.
 
+## REST API
+
+The API uses the same accounts as the web application, with HTTP Basic authentication on every request. Use HTTPS outside local development, because HTTP Basic does not encrypt the password.
+
+| Method | Path | Description | Success |
+| --- | --- | --- | --- |
+| `GET` | `/api/foods?name=çorba` | Lists foods, optionally filtered by name; values are per 100 g | `200` |
+| `GET` | `/api/days/{yyyy-MM-dd}` | Daily totals, goal status and entries per meal | `200` |
+| `POST` | `/api/consumptions` | Adds a food entry | `201` |
+| `DELETE` | `/api/consumptions/{id}` | Deletes one of your own entries | `204` |
+
+```bash
+curl -u username:password -H "Content-Type: application/json" \
+  -d '{"foodId": 1, "date": "2026-01-15", "mealType": "LUNCH", "grams": 150}' \
+  http://localhost:8080/api/consumptions
+```
+
+`mealType` is `BREAKFAST`, `LUNCH`, `DINNER` or `SNACK`. Validation, permission and not-found errors are returned as `application/problem+json` (RFC 9457); missing or wrong credentials return `401`.
+
 ## Running Tests
 
 Docker must be running: the tests start a disposable MySQL container and do not use your own database.
@@ -208,9 +230,11 @@ A screenshot of every failed flow is saved to `target/e2e-screenshots/`. In GitH
 ├── src/
 │   ├── main/
 │   │   └── java/com/calorie/tracker/
+│   │       ├── api/
 │   │       ├── config/
 │   │       ├── controller/
 │   │       ├── entity/
+│   │       ├── exception/
 │   │       ├── repository/
 │   │       ├── security/
 │   │       └── service/
