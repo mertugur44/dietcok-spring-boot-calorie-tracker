@@ -27,10 +27,54 @@ jobs:
           chmod +x mvnw
           ./mvnw -B test
 
+      - name: Show failed tests on the run page
+        if: failure()
+        run: |
+          failures=$(grep -hE -A 2 '<<< (FAILURE|ERROR)!' target/surefire-reports/*.txt | head -c 6000)
+          failures=${failures//'%'/%25}
+          echo "::error title=Failed tests::${failures//$'\n'/%0A}"
+
       - name: Upload JaCoCo report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: jacoco-report
           path: target/site/jacoco/
+          if-no-files-found: ignore
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run Selenium tests in headless Chrome
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test -De2e=true -Dtest='*E2ETest'
+
+      - name: Show failed tests on the run page
+        if: failure()
+        run: |
+          failures=$(grep -hE -A 2 '<<< (FAILURE|ERROR)!' target/surefire-reports/*.txt | head -c 6000)
+          failures=${failures//'%'/%25}
+          echo "::error title=Failed tests::${failures//$'\n'/%0A}"
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: target/e2e-screenshots/
           if-no-files-found: ignore

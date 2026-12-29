@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+
+<head th:replace="~{fragments/layout :: head('Kaydı Düzenle')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <div class="container">
+        <div class="daily-title-row">
+            <a th:href="@{/day/{date}(date=${consumption.date})}" class="back-btn" title="Geri Dön">&larr;</a>
+            <h2 style="margin:0;" th:text="'Kaydı Düzenle: ' + ${consumption.date}">Kaydı Düzenle</h2>
+        </div>
+
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+
+        <div class="add-food-card">
+            <form th:action="@{/consumption/{id}/edit(id=${consumption.id})}" method="post" class="modern-form">
+                <th:block th:replace="~{fragments/consumption-form :: fields(${foods}, ${consumption})}"></th:block>
+                <button type="submit" class="btn-add">Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/consumption-form :: scripts}"></th:block>
+
+</body>
+
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+
+<body>
+
+    <figure class="chart-card" th:fragment="chart(chart)">
+        <figcaption th:text="${chart.title} + ' (' + ${chart.unit} + ')'">Kalori (kcal)</figcaption>
+        <svg class="bar-chart" viewBox="0 0 640 220" role="group" th:aria-label="'Günlük ' + ${chart.title}">
+            <a th:each="bar : ${chart.bars}" th:href="@{${bar.link}}" class="bar"
+                th:with="amount=${bar.value == null ? 'kayıt yok' : #numbers.formatDecimal(bar.value, 1, 0) + ' ' + chart.unit}">
+                <title th:text="${bar.description} + ': ' + ${amount}"></title>
+                <rect class="bar-hit" th:x="${bar.centerX - 40}" y="0" width="80" height="220"></rect>
+                <path th:if="${bar.value != null}" class="bar-mark" th:attr="d=${bar.path}"></path>
+                <text class="bar-label" th:x="${bar.centerX}" y="207" th:text="${bar.label}"></text>
+            </a>
+            <line class="chart-baseline" x1="0" x2="560" y1="185" y2="185"></line>
+            <th:block th:if="${chart.goal != null}">
+                <line class="chart-goal" x1="0" x2="560" th:y1="${chart.goalY}" th:y2="${chart.goalY}"></line>
+                <text class="chart-goal-label" x="566" th:y="${chart.goalY + 4}" th:text="'Hedef ' + ${chart.goal}"></text>
+            </th:block>
+            <text th:each="bar : ${chart.bars}" class="bar-value" th:x="${bar.centerX}" th:y="${bar.top - 7}"
+                th:text="${bar.value == null ? '–' : #numbers.formatDecimal(bar.value, 1, 0)}"></text>
+        </svg>
+    </figure>
+
+</body>
+
+</html>

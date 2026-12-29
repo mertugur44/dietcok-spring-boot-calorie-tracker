@@ -1,13 +1,15 @@
 package com.calorie.tracker.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
 @Entity
 @Table(name = "users")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
@@ -32,5 +34,9 @@ public class User {
         this.username = username;
         this.password = password;
         this.dailyCalorieGoal = dailyCalorieGoal;
+    }
+
+    public boolean exceedsCalorieGoal(int calories) {
+        return dailyCalorieGoal != null && calories > dailyCalorieGoal;
     }
 }

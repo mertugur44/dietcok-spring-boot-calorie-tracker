@@ -1,11 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Giriş Yap - DietCok</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Giriş Yap')}"></head>
 
 <body class="auth-page">
 
@@ -21,6 +17,9 @@
         <div th:if="${param.error}" class="error"
             style="color:red; margin-bottom:15px; background:#ffebeb; padding:10px; border-radius:5px;">
             ⚠️ Kullanıcı adı veya şifre hatalı.
+        </div>
+        <div th:if="${param.blocked}" class="error">
+            Çok fazla hatalı deneme yapıldı. Lütfen 15 dakika sonra tekrar deneyin.
         </div>
         <div th:if="${param.logout}" class="success"
             style="color:green; margin-bottom:15px; background:#eaffea; padding:10px; border-radius:5px;">

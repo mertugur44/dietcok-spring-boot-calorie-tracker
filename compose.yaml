@@ -1,0 +1,31 @@
+# Runs DietCok with its own database: docker compose up --build
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/calorietracker?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: dietcok
+      DB_PASSWORD: ${DB_PASSWORD:-dietcok-local}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: calorietracker
+      MYSQL_USER: dietcok
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dietcok-local}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # Over TCP: the temporary server used during initialisation listens only on a socket.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      retries: 40
+
+volumes:
+  db-data:

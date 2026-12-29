@@ -1,15 +1,15 @@
 package com.calorie.tracker.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
 @Entity
 @Table(name = "foods")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Food {
 
     @Id
@@ -23,4 +23,18 @@ public class Food {
     private Double protein;
     private Double carbs;
     private Double fat;
+
+    /** The user who added this food; null for foods shared by everyone. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User owner;
+
+    public Food(Long id, String name, Integer calories, Double protein, Double carbs, Double fat) {
+        this.id = id;
+        this.name = name;
+        this.calories = calories;
+        this.protein = protein;
+        this.carbs = carbs;
+        this.fat = fat;
+    }
 }
