@@ -9,11 +9,13 @@ import com.calorie.tracker.entity.Food;
 import com.calorie.tracker.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@EnabledIfSystemProperty(named = "e2e", matches = "true")
 class FoodTrackingE2ETest extends E2ETestBase {
 
     private static final String USERNAME = "e2e-user";

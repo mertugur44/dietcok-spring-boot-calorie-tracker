@@ -27,6 +27,13 @@ jobs:
           chmod +x mvnw
           ./mvnw -B test
 
+      - name: Show failed tests on the run page
+        if: failure()
+        run: |
+          failures=$(grep -hE -A 2 '<<< (FAILURE|ERROR)!' target/surefire-reports/*.txt | head -c 6000)
+          failures=${failures//'%'/%25}
+          echo "::error title=Failed tests::${failures//$'\n'/%0A}"
+
       - name: Upload JaCoCo report
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,6 +63,13 @@ jobs:
         run: |
           chmod +x mvnw
           ./mvnw -B test -De2e=true -Dtest='*E2ETest'
+
+      - name: Show failed tests on the run page
+        if: failure()
+        run: |
+          failures=$(grep -hE -A 2 '<<< (FAILURE|ERROR)!' target/surefire-reports/*.txt | head -c 6000)
+          failures=${failures//'%'/%25}
+          echo "::error title=Failed tests::${failures//$'\n'/%0A}"
 
       - name: Upload failure screenshots
         if: failure()

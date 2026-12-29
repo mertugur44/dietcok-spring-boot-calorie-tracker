@@ -9,7 +9,6 @@ import com.calorie.tracker.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -29,11 +28,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-/** Starts the application on a random port and gives every test its own browser and clean data. */
+/**
+ * Starts the application on a random port and gives every test its own browser and clean data. Subclasses need their
+ * own {@code @EnabledIfSystemProperty}, because JUnit conditions are not inherited.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @Tag("e2e")
-@EnabledIfSystemProperty(named = "e2e", matches = "true")
 abstract class E2ETestBase {
 
     protected static final String PASSWORD = "e2e-password";

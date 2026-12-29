@@ -3,9 +3,11 @@ package com.calorie.tracker.e2e;
 import com.calorie.tracker.e2e.pages.DashboardPage;
 import com.calorie.tracker.e2e.pages.LoginPage;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@EnabledIfSystemProperty(named = "e2e", matches = "true")
 class AuthenticationE2ETest extends E2ETestBase {
 
     @Test
