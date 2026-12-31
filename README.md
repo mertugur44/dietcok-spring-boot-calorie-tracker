@@ -1,174 +1,281 @@
-# DietCok – Calorie and Nutrition Tracker (Spring Boot)
 
-**DietCok** is a web-based calorie and nutrition tracking application that allows users to set daily nutritional targets, track their meals, and monitor calorie and macronutrient intake through daily and monthly views.
+# DietCok — Calorie & Nutrition Tracker (Spring Boot)
 
-The application is built with **Java, Spring Boot, and MySQL**, with a focus on software testing, quality assurance, security, and regression validation.
+DietCok is a full-stack web application designed to track daily calorie and macronutrient intake, manage personalized nutrition goals and monitor nutritional progress through daily, weekly and monthly reports.
 
-Users can record their food consumption across breakfast, lunch, dinner, and snacks. The application automatically calculates daily nutritional totals and compares them with personal targets.
+Built with Java 17, Spring Boot and MySQL, the project focuses on software testing, quality assurance, secure application development and measurable performance improvements.
 
-## Screenshots
+Originally developed as an academic software testing project, DietCok was subsequently enhanced with REST APIs, automated browser testing, database migrations, query optimization and containerized execution.
 
-| Monthly overview | Daily view |
-| --- | --- |
-| ![Monthly calendar with daily calories and goal status](docs/screenshots/dashboard.png) | ![Meals, amounts and totals of one day](docs/screenshots/daily-view.png) |
+## Application Preview
 
-| Weekly report | On a phone |
-| --- | --- |
-| ![Weekly calorie and macronutrient charts with goal lines](docs/screenshots/weekly-report.png) | <img src="docs/screenshots/phone-weekly.png" alt="Weekly report on a phone screen" width="300"> |
+### Monthly Nutrition Dashboard
 
-The screenshots show generated sample data.
+![Monthly Nutrition Dashboard](docs/screenshots/dashboard.png)
+
+### Daily Nutrition & Meal Tracking
+
+![Daily Nutrition and Meal Tracking](docs/screenshots/daily-view.png)
+
+### Weekly Reports & Responsive Design
+
+| Weekly Nutrition Report | Mobile View |
+| :---: | :---: |
+| [![Weekly Nutrition Report](docs/screenshots/weekly-report.png)](docs/screenshots/weekly-report.png) | <img src="docs/screenshots/phone-weekly.png" alt="Mobile Weekly Report" width="220"> |
+
+### Authentication
+
+![Login Screen](docs/screenshots/login.png)
+
+The application previews use sample nutrition data. The login screen is shared with the ASP.NET Core implementation of DietCok.
 
 ## Key Features
 
-- User registration and login
-- Authentication with Spring Security
-- BCrypt password hashing
-- Personalized calorie and macronutrient targets
-- Meal-based food tracking
-- Food search and selection
-- Automatic calorie, protein, carbohydrate, and fat calculations
-- Comparison of nutritional intake against personal targets
-- Historical nutrition records through a calendar interface
-- Monthly calorie and macronutrient summaries
-- Profile and nutrition target management
-- Food entry editing and deletion, with amounts in grams
-- Custom foods visible only to the user who added them
-- Weekly report with calorie and macronutrient charts
-- User-specific access control
-- Limit on failed login attempts, shared by the login form and the API
-- Layout for desktop and phone screens
-- Server-side form and input validation
-- REST API for searching foods and managing consumptions
+| Feature | Description |
+| --- | --- |
+| Monthly Dashboard | Calendar-based nutrition tracking with color-coded calorie goal indicators |
+| Daily Nutrition Tracking | Automatic calorie, protein, carbohydrate and fat calculations |
+| Meal Management | Food consumption tracking, editing and deletion across four meal categories |
+| Weekly Reports | Calorie and macronutrient charts with personalized goal indicators |
+| Custom Foods | User-specific food creation and management |
+| Personalized Goals | Configurable daily calorie and macronutrient targets |
+| User Management | Registration, authentication, logout and user-specific nutrition records |
+| REST API | Authenticated food search and consumption management |
+| Responsive Design | Desktop and mobile layouts |
+| Security | Spring Security, BCrypt, input validation and failed-login protection |
+| Quality Assurance | Automated unit, integration, API, UI, E2E and regression testing |
 
 ## Technology Stack
 
-| Area | Technologies |
+| Layer | Technologies |
 | --- | --- |
 | Backend | Java 17, Spring Boot 4.2, Spring MVC |
-| Data Access | Spring Data JPA |
-| Security | Spring Security, BCrypt |
-| Frontend | Thymeleaf |
-| Database | MySQL |
-| Schema Migrations | Flyway |
-| Unit and Integration Testing | JUnit, Mockito, Spring Boot Test |
-| Web and Security Testing | MockMvc, Spring Security Test |
-| Test Database | MySQL 8.4 with Testcontainers |
-| REST API Testing | REST Assured |
-| UI and E2E Testing | HtmlUnit, Selenium WebDriver |
+| Frontend | Thymeleaf, HTML, CSS, JavaScript |
+| Architecture | Layered Architecture, Dependency Injection, MVC |
+| Data Access | Spring Data JPA, Hibernate |
+| Database | MySQL 8.4, Flyway |
+| Security | Spring Security, BCrypt, HTTP Basic Authentication, CSRF Protection |
+| Unit & Integration Testing | JUnit, Mockito, Spring Boot Test |
+| Web & Security Testing | MockMvc, Spring Security Test |
+| API Testing | REST Assured |
+| UI & E2E Testing | HtmlUnit, Selenium WebDriver, Page Object Model |
+| Database Testing | Testcontainers |
 | Code Coverage | JaCoCo |
-| Load Testing | Apache JMeter |
-| Build Management | Maven |
-| Containers | Docker, Docker Compose |
+| Performance Testing | Apache JMeter |
+| Build & Infrastructure | Maven, Docker, Docker Compose |
 | Continuous Integration | GitHub Actions |
 
 ## System Architecture
 
-The application follows a layered architecture based on **Controller, Service, and Repository** components.
+```mermaid
+flowchart TD
+    Web["Thymeleaf Web Interface"] --> Security["Spring Security"]
+    API["REST API Clients"] --> Security
 
-```text
-User Interface (Thymeleaf)
-             ↓
-        Controller
-             ↓
-          Service
-             ↓
-        Repository
-             ↓
-       MySQL Database
+    Security --> MVC["MVC Controllers"]
+    Security --> REST["REST Controllers"]
+
+    MVC --> Service["Service Layer"]
+    REST --> Service
+
+    Service --> Repository["Spring Data JPA Repositories"]
+    Repository --> DB[("MySQL 8.4")]
+
+    Flyway["Flyway Migrations"] --> DB
 ```
 
-Controllers handle incoming requests, services manage business logic, and repositories provide database access through Spring Data JPA.
+The application follows a layered architecture that separates HTTP request handling, business logic and database access.
 
-## Software Testing and Quality Assurance
+Controllers manage incoming requests, services handle nutrition calculations and application rules, and repositories provide persistence through Spring Data JPA.
 
-The project applies multiple testing levels and techniques to validate business logic, data access, security, user interface behavior, and complete application workflows.
+Flyway manages database schema changes through versioned migrations.
 
-| Testing Area | Purpose / Tools |
-| --- | --- |
-| Unit Testing | Tests individual components using JUnit and Mockito |
-| Service Testing | Validates business logic while isolating dependencies with Mockito |
-| Repository Testing | Verifies persistence behavior against a real MySQL database started by Testcontainers |
-| Controller Testing | Validates HTTP requests, responses, and input handling with MockMvc |
-| Integration Testing | Verifies interactions between application layers |
-| Security Testing | Tests authentication, authorization, and protected application behavior |
-| API Testing | Verifies the REST API over HTTP, including security and error responses, with REST Assured |
-| UI Testing | Validates page-level behavior with HtmlUnit |
-| End-to-End Testing | Verifies complete user flows in a real browser using Selenium WebDriver |
-| Regression Testing | Re-executes existing test scenarios after application changes |
+## Software Testing & Quality Assurance
 
-The testing process also incorporates:
+Implemented a multi-layer testing strategy covering business logic, database behavior, HTTP contracts, security and complete user workflows.
 
-- Positive and negative test scenarios
-- Boundary Value Analysis (BVA)
-- Equivalence Partitioning (EP)
-- Defect reporting
-- Regression validation
+| Testing Level | Tools | Verification |
+| --- | --- | --- |
+| Unit Testing | JUnit, Mockito | Business rules, nutrition calculations and isolated components |
+| Repository Testing | Spring Data JPA, Testcontainers | Database queries and persistence against real MySQL |
+| Controller Testing | MockMvc | HTTP responses, input validation and request handling |
+| Integration Testing | Spring Boot Test | Interactions between application layers |
+| Security Testing | Spring Security Test | Authentication, authorization and user isolation |
+| API Testing | REST Assured | HTTP contracts, response validation and error handling |
+| UI Testing | HtmlUnit | Page rendering and form behavior |
+| End-to-End Testing | Selenium WebDriver | Complete browser-based user workflows |
+| Regression Testing | Automated Test Suite | Verification of existing functionality after changes |
+| Performance Testing | Apache JMeter | Concurrent request behavior and response times |
 
-## Test Results
+### Testing Methodology
 
-**152 automated tests** pass locally against MySQL 8.4, including 35 REST API tests and nine Selenium user flows.
+- Applied positive and negative test scenarios.
+- Used Boundary Value Analysis (BVA) and Equivalence Partitioning (EP).
+- Documented defects, expected results and actual behavior.
+- Performed regression testing following defect fixes and application changes.
+- Used isolated MySQL containers to ensure reproducible integration tests.
 
-Code coverage was measured with **JaCoCo**, with the Selenium tests included:
+## End-to-End Testing
+
+Implemented Selenium WebDriver tests using the Page Object Model to separate page interactions from test scenarios.
+
+The automated browser suite covers nine user workflows:
+
+1. User registration and successful login.
+2. Rejected login with invalid credentials.
+3. User logout.
+4. Adding a food consumption entry.
+5. Editing an existing consumption entry.
+6. Deleting a consumption entry.
+7. Recording a custom food.
+8. Navigating from the weekly report to a daily record.
+9. Updating the daily calorie goal.
+
+Tests run in headless Chrome and capture screenshots when failures occur.
+
+## Test Results & Code Coverage
+
+The complete automated test suite was verified locally against MySQL 8.4, including REST API and Selenium browser tests.
+
+| Verification | Result |
+| --- | ---: |
+| Automated Tests | **152/152 passed** |
+| REST Assured API Tests | 35 passed |
+| Selenium E2E Workflows | 9 passed |
+| Repeated Selenium Executions | **72/72 passed** |
+
+### JaCoCo Coverage
 
 | Coverage Metric | Result |
 | --- | ---: |
-| Class Coverage | **97.73%** |
-| Method Coverage | **96.77%** |
+| Class Coverage | 97.73% |
+| Method Coverage | 96.77% |
 | Line Coverage | **86.40%** |
 | Branch Coverage | **88.98%** |
 
-### Query Optimization
+Coverage was measured with the Selenium tests included.
 
-The daily page used to load the same records several times and fetch every food separately (N+1). Both versions were measured with the same JMeter plan:
+## Performance & Query Optimization
 
-| Daily page with 20 entries | Before | After |
-| --- | ---: | ---: |
-| `SELECT` statements per page | 141 | 4 |
-| Average response time | 126.8 ms | 13.5 ms |
+Identified and resolved redundant database queries and the N+1 query problem in the daily nutrition dashboard.
 
-Measured on one development machine with MySQL 8.4 in Docker and 10 concurrent users, before the upgrade to Spring Boot 4.2. An integration test keeps the number of statements independent of the number of entries.
+The optimized implementation avoids repeatedly loading the same consumption records and fetching individual food entities separately.
+
+### Apache JMeter Benchmark
+
+Both implementations were evaluated using the same JMeter test plan, with 20 consumption entries per daily page and 10 concurrent users.
+
+| Performance Metric | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
+| SQL SELECT Statements per Page | 141 | 4 | **97.16%** |
+| Average Response Time | 126.8 ms | 13.5 ms | **89.35%** |
+
+The benchmark was performed on a development machine using MySQL 8.4 in Docker, before the upgrade to Spring Boot 4.2.
+
+An automated integration test guards against query-count regressions by verifying that the number of SQL statements remains independent of the number of consumption entries.
+
+[JMeter Performance Resources](performance/)
+
+## REST API
+
+The REST API provides authenticated access to food data and user-specific consumption records.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/foods?name=chicken` | Search available and user-specific foods |
+| GET | `/api/days/{yyyy-MM-dd}` | Retrieve daily nutrition totals, goals and meal entries |
+| POST | `/api/consumptions` | Create a food consumption entry |
+| DELETE | `/api/consumptions/{id}` | Delete an owned consumption entry |
+
+API requests use HTTP Basic authentication with existing application accounts.
+
+Validation, authorization and not-found errors follow the RFC 9457 Problem Details standard.
+
+### Example Request
+
+```bash
+curl -u username:password \
+  -H "Content-Type: application/json" \
+  -d '{"foodId":1,"date":"2026-01-15","mealType":"LUNCH","grams":150}' \
+  http://localhost:8080/api/consumptions
+```
+
+The API supports `BREAKFAST`, `LUNCH`, `DINNER` and `SNACK` meal types.
+
+HTTPS is required when using HTTP Basic authentication outside local development.
+
+## Security & Access Control
+
+| Security Mechanism | Implementation |
+| --- | --- |
+| Web Authentication | Spring Security session-based authentication |
+| API Authentication | HTTP Basic authentication |
+| Password Security | BCrypt password hashing |
+| CSRF Protection | Spring Security CSRF protection for web forms |
+| Authorization | User-specific access to consumption records and custom foods |
+| Failed-Login Protection | Shared login attempt limit across web and API authentication |
+| Input Validation | Server-side form and API validation |
+| Error Handling | Standardized RFC 9457 Problem Details responses |
+| Production Configuration | Secure session cookies and HTTPS reverse proxy support |
+
+The application limits failed authentication attempts to ten within a 15-minute window per client address. Further attempts return HTTP 429.
+
+The rate limiter operates in memory and applies separately to each running application instance.
 
 ## Continuous Integration
 
-**GitHub Actions** automatically validates application changes in a Java 17 and Maven environment.
+GitHub Actions automatically validates application changes in a Java 17 and Maven environment.
 
 The CI workflow includes:
 
-- Maven build execution
-- Automated test execution
-- Selenium end-to-end tests in headless Chrome
-- JaCoCo code coverage reporting
-- Validation on push and pull request events
+- Maven build and automated test execution.
+- MySQL integration testing through Testcontainers.
+- Selenium end-to-end testing in headless Chrome.
+- JaCoCo code coverage reporting.
+- Validation on pushes and pull requests.
 
-Workflow configurations are located under `.github/workflows/`.
+[GitHub Actions Workflows](.github/workflows/)
 
-## Running the Application
+## Getting Started
 
-### Requirements
+### Prerequisites
+
+For Docker-based execution:
+
+- Docker Desktop or Docker Engine
+- Docker Compose
+- Git
+
+For local execution:
 
 - Java 17 or later
 - MySQL
-- Docker (for running the tests, or the application with Docker Compose)
 - Git
 
-Clone the repository:
+Maven Wrapper is included in the repository.
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/mertugur44/dietcok-spring-boot-calorie-tracker.git
 cd dietcok-spring-boot-calorie-tracker
 ```
 
-### Docker Compose
-
-Starts the application together with its own MySQL database, without installing Java or MySQL:
+### 2. Run with Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
-### Local MySQL
+Docker Compose starts the application together with its MySQL database, without requiring a separate local Java or MySQL installation.
 
-Database connection settings can be configured through environment variables:
+Open the application:
+
+[http://localhost:8080/login](http://localhost:8080/login)
+
+### Alternative — Run with Local MySQL
+
+Configure database access through environment variables:
 
 ```text
 DB_URL=jdbc:mysql://localhost:3306/calorietracker?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
@@ -176,134 +283,103 @@ DB_USERNAME=root
 DB_PASSWORD=<your_mysql_password>
 ```
 
-#### Windows CMD
-
-```cmd
-set DB_PASSWORD=your_mysql_password
-mvnw.cmd spring-boot:run
-```
-
-#### PowerShell
+**Windows PowerShell**
 
 ```powershell
 $env:DB_PASSWORD="your_mysql_password"
 .\mvnw.cmd spring-boot:run
 ```
 
-#### macOS / Linux
+**macOS / Linux**
 
 ```bash
 export DB_PASSWORD=your_mysql_password
 ./mvnw spring-boot:run
 ```
 
-After startup, the application is available at:
+Flyway automatically creates and updates the database schema using versioned migrations under `src/main/resources/db/migration`.
 
-```text
-http://localhost:8080/login
-```
+Back up existing database records before upgrading an older installation.
 
-### Database Schema
+### Run Automated Tests
 
-Flyway creates and updates the schema on startup from `src/main/resources/db/migration`. A database created by an earlier version of DietCok is treated as schema version 1, and only newer migrations are applied to it. Back up existing data before upgrading.
+Docker must be running. Integration tests provision an isolated MySQL container rather than using the application's local database.
 
-### Deployment
-
-The `Dockerfile` builds an image that runs as a non-root user. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `SPRING_PROFILES_ACTIVE=prod`; the port can be changed with `PORT`. The `prod` profile expects an HTTPS reverse proxy: it marks the session cookie as secure and reads the client address from the proxy headers. Failed logins are counted in memory, so the limit applies to each running instance separately.
-
-## REST API
-
-The API uses the same accounts as the web application, with HTTP Basic authentication on every request. Use HTTPS outside local development, because HTTP Basic does not encrypt the password.
-
-| Method | Path | Description | Success |
-| --- | --- | --- | --- |
-| `GET` | `/api/foods?name=çorba` | Lists foods, including your own, optionally filtered by name; values are per 100 g | `200` |
-| `GET` | `/api/days/{yyyy-MM-dd}` | Daily totals, goal status and entries per meal | `200` |
-| `POST` | `/api/consumptions` | Adds a food entry | `201` |
-| `DELETE` | `/api/consumptions/{id}` | Deletes one of your own entries | `204` |
-
-```bash
-curl -u username:password -H "Content-Type: application/json" \
-  -d '{"foodId": 1, "date": "2026-01-15", "mealType": "LUNCH", "grams": 150}' \
-  http://localhost:8080/api/consumptions
-```
-
-`mealType` is `BREAKFAST`, `LUNCH`, `DINNER` or `SNACK`. Validation, permission and not-found errors are returned as `application/problem+json` (RFC 9457); missing or wrong credentials return `401`, and `429` after ten failed logins from the same address within 15 minutes.
-
-## Running Tests
-
-Docker must be running: the tests start a disposable MySQL container and do not use your own database.
-
-Run the standard automated test suite on Windows:
+**Windows**
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-On macOS or Linux:
+**macOS / Linux**
 
 ```bash
 ./mvnw test
 ```
 
-The JaCoCo coverage report is generated at:
+### Run Selenium End-to-End Tests
 
-```text
-target/site/jacoco/index.html
+Selenium tests require Google Chrome, Docker and internet access. They are disabled by default and must be explicitly enabled.
+
+**Windows**
+
+```powershell
+.\mvnw.cmd test "-De2e=true" "-Dtest=*E2ETest"
 ```
 
-### Selenium End-to-End Testing
-
-The end-to-end tests use the **Page Object Model** and drive headless Chrome through nine user flows: registration and login, rejected login, logout, adding, editing and deleting a food entry, recording a custom food, opening a day from the weekly chart, and changing the calorie goal.
-
-They need Google Chrome, Docker, and internet access, and are skipped unless enabled:
+**macOS / Linux**
 
 ```bash
 ./mvnw test -De2e=true "-Dtest=*E2ETest"
 ```
 
-A screenshot of every failed flow is saved to `target/e2e-screenshots/`. In GitHub Actions these tests run in a separate `e2e` job.
+### Test Reports
 
-## Repository Structure
+| Report | Location |
+| --- | --- |
+| Maven Test Results | `target/surefire-reports/` |
+| JaCoCo Coverage | `target/site/jacoco/index.html` |
+| Selenium Failure Screenshots | `target/e2e-screenshots/` |
 
-```text
-.
-├── src/
-│   ├── main/
-│   │   └── java/com/calorie/tracker/
-│   │       ├── api/
-│   │       ├── config/
-│   │       ├── controller/
-│   │       ├── entity/
-│   │       ├── exception/
-│   │       ├── repository/
-│   │       ├── security/
-│   │       └── service/
-│   └── test/
-│       └── java/com/calorie/tracker/
-├── .github/workflows/
-├── docs/screenshots/
-├── performance/
-├── compose.yaml
-├── Dockerfile
-├── pom.xml
-├── mvnw
-└── mvnw.cmd
+### Stop the Application
+
+```bash
+docker compose down
 ```
+
+For local Maven execution, press `Ctrl+C` in the running terminal.
+
+## Deployment Configuration
+
+The Dockerfile builds an application image that runs as a non-root user.
+
+For deployment, configure the following environment variables:
+
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `SPRING_PROFILES_ACTIVE=prod`
+- `PORT` — optional application port override
+
+The production profile expects an HTTPS reverse proxy and enables secure session cookies.
 
 ## Project Report
 
-The project report describes the original version of the project, so its test counts and coverage differ from the results above. It contains detailed documentation of the testing methodology, test scenarios, defect records, regression checks, and code coverage results.
+The original academic project report documents the software testing methodology, test scenarios, defect records, regression checks and code coverage analysis.
 
-[View the DietCok Test Report (PDF)](./DietCok_Test_Raporu.pdf)
+Its historical test counts and coverage measurements differ from the current application results presented above.
+
+[View the Original DietCok Software Testing Report (PDF)](DietCok_Test_Raporu.pdf)
 
 ## Related Project
 
-DietCok also has a C# and ASP.NET Core implementation using Entity Framework Core, SQLite, and REST APIs.
+DietCok also has a C# and ASP.NET Core implementation of the same nutrition tracking application.
 
-[DietCok – ASP.NET Core Calorie Tracker](https://github.com/mertugur44/dietcok-aspnet-core-calorie-tracker)
+While the Spring Boot implementation emphasizes software testing, quality assurance and application performance, the ASP.NET Core implementation focuses on SQL Server performance optimization, database engineering and SSIS-based ETL processes.
+
+[DietCok — ASP.NET Core Calorie Tracker](https://github.com/mertugur44/dietcok-aspnet-core-calorie-tracker)
 
 ## Contributors
 
-- Mert Uğur
+- [Mert Uğur](https://github.com/mertugur44)
 - Tolga Uslu
