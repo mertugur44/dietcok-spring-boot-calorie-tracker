@@ -1,4 +1,3 @@
-
 # DietCok — Calorie & Nutrition Tracker (Spring Boot)
 
 DietCok is a full-stack web application designed to track daily calorie and macronutrient intake, manage personalized nutrition goals and monitor nutritional progress through daily, weekly and monthly reports.
@@ -23,11 +22,7 @@ Originally developed as an academic software testing project, DietCok was subseq
 | :---: | :---: |
 | [![Weekly Nutrition Report](docs/screenshots/weekly-report.png)](docs/screenshots/weekly-report.png) | <img src="docs/screenshots/phone-weekly.png" alt="Mobile Weekly Report" width="220"> |
 
-### Authentication
-
-![Login Screen](docs/screenshots/login.png)
-
-The application previews use sample nutrition data. The login screen is shared with the ASP.NET Core implementation of DietCok.
+The application previews use sample nutrition data.
 
 ## Key Features
 
@@ -379,7 +374,7 @@ While the Spring Boot implementation emphasizes software testing, quality assura
 
 [DietCok — ASP.NET Core Calorie Tracker](https://github.com/mertugur44/dietcok-aspnet-core-calorie-tracker)
 
-## Contributors
+## Authors
 
-- [Mert Uğur](https://github.com/mertugur44)
+- Mert Uğur
 - Tolga Uslu
